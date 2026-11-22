@@ -6,6 +6,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -20,6 +21,16 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class IrrigationRun extends AuditedEntity {
+
+    /** Asal lama siram pada sesi ini (lihat V24). */
+    public enum DurationSource {
+        /** Isian petani di jadwal. */
+        MANUAL,
+        /** Hasil AI (dipotong batas pompa). */
+        AI,
+        /** Mode AI, tetapi AI tidak bisa dipakai: isian jadwal sebagai cadangan. */
+        FALLBACK
+    }
 
     @Column(name = "run_date", nullable = false)
     private LocalDate runDate;
@@ -42,6 +53,14 @@ public class IrrigationRun extends AuditedEntity {
 
     @Column(name = "duration_seconds")
     private Integer durationSeconds;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "duration_source", length = 16)
+    private DurationSource durationSource;
+
+    /** Jawaban mentah AI (detik) sebelum dipotong batas pompa. */
+    @Column(name = "ai_duration_seconds", precision = 8, scale = 2)
+    private BigDecimal aiDurationSeconds;
 
     @Column(name = "command_uid", length = 64)
     private String commandUid;

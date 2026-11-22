@@ -217,6 +217,8 @@ app:
     # Menunggu ACK + laporan OFF pompa sebelumnya paling lama ini, lalu dosing dihentikan (siram tetap dicoba).
     step-timeout: 90s
     grace: 15m
+    # Pupuk tertunda sebanyak ini hari berturut-turut (AI menilai tidak perlu siram) = peringatan INFO.
+    postpone-alert-days: ${FERTILIZATION_POSTPONE_ALERT_DAYS:3}
     actuators:
       nitrogen: DOSING-N
       phosphorus: DOSING-P

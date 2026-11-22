@@ -2710,6 +2710,68 @@
         ]
       }
     },
+    "/api/irrigation/mode": {
+      "get": {
+        "tags": [
+          "Irrigation schedule"
+        ],
+        "summary": "How the watering time is decided: schedule's own seconds or computed by the AI",
+        "description": "MANUAL (default) or AI, whether AI can be used right now (aiReady, aiNotReadyCodes) and how many days in a row fertilization was postponed because the AI said no watering is needed.",
+        "operationId": "mode",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/IrrigationMode"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Irrigation schedule"
+        ],
+        "summary": "Choose the watering duration mode",
+        "description": "AI: the schedule keeps the clock times, the AI decides how long at each one (its own seconds become the fallback). 409 details.reason AI_NOT_READY (with aiNotReadyCodes) when the AI cannot be used now. MANUAL is always allowed.",
+        "operationId": "setMode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IrrigationModeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/IrrigationMode"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/irrigation/runs": {
       "get": {
         "tags": [
@@ -3627,7 +3689,7 @@
           },
           "reasonCode": {
             "type": "string",
-            "description": "AI_UNAVAILABLE, AI_INPUTS_NOT_READY, AI_NO_PHOTO, PUMP_UNAVAILABLE, AI_NO_DOSE_NEEDED, AI_CAPPED, TANK_DATA_NOT_READY, PUMP_NOT_CALIBRATED, DOSE_CAPPED (manual dose), BACKEND_DOWN, or an interlock code (BACKUP_POWER, FLOAT_LOW, ...). Translate this, not message.",
+            "description": "AI_UNAVAILABLE, AI_INPUTS_NOT_READY, AI_NO_PHOTO, PUMP_UNAVAILABLE, AI_NO_DOSE_NEEDED, AI_CAPPED, TANK_DATA_NOT_READY, PUMP_NOT_CALIBRATED, DOSE_CAPPED (manual dose), POSTPONED_NO_WATER (SKIPPED: the AI said no watering is needed, so fertilization waits), BACKEND_DOWN, or an interlock code (BACKUP_POWER, FLOAT_LOW, ...). Translate this, not message.",
             "example": "AI_INPUTS_NOT_READY"
           },
           "message": {
@@ -6352,6 +6414,145 @@
         "required": [
           "endpoint"
         ]
+      },
+      "IrrigationModeRequest": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "MANUAL = watering time from the schedule's own seconds; AI = the AI computes the seconds at each watering time (the schedule's seconds become the fallback)",
+            "enum": [
+              "MANUAL",
+              "AI"
+            ],
+            "example": "AI"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "IrrigationMode": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "MANUAL (default) or AI",
+            "enum": [
+              "MANUAL",
+              "AI"
+            ]
+          },
+          "aiReady": {
+            "type": "boolean",
+            "description": "Can mode AI be used right now: AI service set up and reachable, irrigation inputs fresh"
+          },
+          "aiNotReadyCodes": {
+            "type": "array",
+            "description": "Why aiReady is false: AI_NOT_CONFIGURED, AI_UNREACHABLE, INPUTS_NOT_READY; empty when ready",
+            "example": [
+              "INPUTS_NOT_READY"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last change; null when the mode was never set"
+          },
+          "updatedBy": {
+            "type": "string",
+            "description": "Who changed it; null when never set"
+          },
+          "fertilizationPostponedDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Days in a row fertilization was postponed because the AI said no watering is needed; 0 if none"
+          }
+        }
+      },
+      "IrrigationRun": {
+        "type": "object",
+        "description": "Item of GET /api/irrigation/runs",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "runDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Farm date (WIB)"
+          },
+          "irrigationScheduleId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Watering time; null when the schedule was deleted"
+          },
+          "time": {
+            "type": "string",
+            "description": "Schedule time (WIB) at that run",
+            "example": "06:00"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "STARTED",
+              "SKIPPED",
+              "FAILED",
+              "MISSED",
+              "WAITING"
+            ]
+          },
+          "reasonCode": {
+            "type": "string",
+            "description": "BACKEND_DOWN, FERTILIZING, FERTILIZATION_IN_PROGRESS, PUMP_UNAVAILABLE, AI_NO_WATER_NEEDED (the AI said no watering is needed), AI_INPUTS_NOT_READY, AI_UNAVAILABLE (AI mode fell back to the schedule's seconds), an interlock code (BACKUP_POWER, FLOAT_LOW, ...) or an API error code. Translate this, not message.",
+            "example": "FLOAT_LOW"
+          },
+          "message": {
+            "type": "string",
+            "description": "Technical detail"
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Seconds sent to the pump"
+          },
+          "durationSource": {
+            "type": "string",
+            "description": "MANUAL (schedule's seconds), AI (computed by the AI) or FALLBACK (AI mode, but the AI could not be used so the schedule's seconds ran); null when no duration was decided",
+            "enum": [
+              "MANUAL",
+              "AI",
+              "FALLBACK"
+            ]
+          },
+          "aiDurationSeconds": {
+            "type": "number",
+            "description": "Raw seconds answered by the AI before capping to the pump limit; null without an AI answer"
+          },
+          "commandUid": {
+            "type": "string"
+          },
+          "commandStatus": {
+            "type": "string",
+            "description": "Status of that command on the device (EXECUTED, FAILED, ...); null without a command"
+          },
+          "commandFailureCode": {
+            "type": "string",
+            "description": "Device failure code when the command failed"
+          },
+          "commandError": {
+            "type": "string",
+            "description": "Device or transport error when the command failed"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       }
     },
     "securitySchemes": {

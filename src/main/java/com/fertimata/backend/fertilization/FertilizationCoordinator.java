@@ -179,6 +179,55 @@ public class FertilizationCoordinator {
         return start(scheduleId, today, now, interval, dose, null, pumps.get());
     }
 
+    /**
+     * Mode siram AI menilai hari ini tidak perlu siram: pupuk selalu ikut siram, jadi pupuk yang jatuh tempo ditunda.
+     * Tidak ada dosing dan AI pupuk tidak dipanggil; dicatat SKIPPED {@code POSTPONED_NO_WATER} sekali per hari.
+     * Jarak hari dihitung dari pemupukan terakhir, jadi sesi siram berikutnya otomatis mencoba lagi. Sesudah
+     * {@code postpone-alert-days} hari berturut-turut, peringatan INFO (tanpa memaksa apa pun).
+     */
+    public void postponeForNoWater(Long scheduleId, LocalDate today, Instant now) {
+        if (!properties.enabled() || !aiClient.configured() || repository.findFirstByStepIsNotNull().isPresent()) {
+            return;
+        }
+        Optional<AiServiceClient.FertilizationInterval> row;
+        try {
+            row = FertilizationService.pick(aiClient.fertilizationIntervals());
+        } catch (AiServiceException ex) {
+            log.warn("Could not read the AI fertilization schedule to postpone fertilization: {}", ex.getMessage());
+            return;
+        }
+        if (row.isEmpty() || !service.due(today, row.get().intervalDays())) {
+            return;
+        }
+        log.info("Fertilization due but postponed: the AI says no watering is needed today");
+        if (repository.existsByRunDateAndReasonCode(today, FertilizationService.POSTPONED_NO_WATER)) {
+            return;
+        }
+        FertilizationRun run = new FertilizationRun();
+        run.setRunDate(today);
+        run.setIrrigationScheduleId(scheduleId);
+        run.setIntervalDays(row.get().intervalDays());
+        run.setStatus(FertilizationRun.Status.SKIPPED);
+        run.setReasonCode(FertilizationService.POSTPONED_NO_WATER);
+        run.setMessage("Fertilization is due but the AI says no watering is needed; it follows the next watering.");
+        run.setStartedAt(now);
+        run.setFinishedAt(now);
+        run = repository.save(run);
+        int days = service.postponedDays();
+        if (days >= properties.postponeAlertDays()) {
+            Map<String, Object> metadata = new LinkedHashMap<>();
+            metadata.put("fertilizationRunId", run.getId());
+            metadata.put("days", days);
+            alertService.raise(NewAlert.builder(AlertType.FERTILIZATION_POSTPONED, AlertSeverity.INFO)
+                    .title("Pupuk tertunda")
+                    .message("Pupuk tertunda %d hari karena AI menilai tidak perlu siram. Periksa kondisi tanah."
+                            .formatted(days))
+                    .source(AlertSource.SYSTEM)
+                    .metadata(metadata)
+                    .build());
+        }
+    }
+
     /** Hanya masalah form {@code run_fertilization}; field {@code irrigation.*} tidak dipakai pemupukan. */
     private static String fertilizationProblems(AiInputsResponse inputs) {
         List<String> problems = inputs.problems().stream()

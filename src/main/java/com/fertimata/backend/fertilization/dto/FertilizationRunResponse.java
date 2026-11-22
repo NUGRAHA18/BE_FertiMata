@@ -22,6 +22,7 @@ public record FertilizationRunResponse(
                         example = "AI_INPUTS_NOT_READY",
                         description = "AI_UNAVAILABLE, AI_INPUTS_NOT_READY, AI_NO_PHOTO, PUMP_UNAVAILABLE, AI_NO_DOSE_NEEDED, AI_CAPPED, "
                                 + "TANK_DATA_NOT_READY, PUMP_NOT_CALIBRATED, DOSE_CAPPED (manual dose), "
+                                + "POSTPONED_NO_WATER (SKIPPED: the AI said no watering is needed, so fertilization waits), "
                                 + "BACKEND_DOWN, or an interlock code (BACKUP_POWER, FLOAT_LOW, ...). Translate this, not message.")
                 String reasonCode,
         @Schema(description = "Technical detail") String message,

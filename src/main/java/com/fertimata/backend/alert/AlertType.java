@@ -30,6 +30,12 @@ public final class AlertType {
     /** Pemupukan berhenti di tengah: sebagian pompa sempat menuang. */
     public static final String FERTILIZATION_PARTIAL = "FERTILIZATION_PARTIAL";
 
+    /** Mode siram AI tidak bisa dipakai pada satu sesi; siram memakai lama isian jadwal (INFO). */
+    public static final String IRRIGATION_AI_FALLBACK = "IRRIGATION_AI_FALLBACK";
+
+    /** Pupuk tertunda beberapa hari berturut-turut karena AI menilai tidak perlu siram (INFO). */
+    public static final String FERTILIZATION_POSTPONED = "FERTILIZATION_POSTPONED";
+
     /** A sensor in the drift-check list has not been checked against a standard solution recently. */
     public static final String DRIFT_CHECK_DUE = "DRIFT_CHECK_DUE";
 

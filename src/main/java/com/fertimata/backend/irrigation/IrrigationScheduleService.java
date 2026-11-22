@@ -12,6 +12,8 @@ import com.fertimata.backend.irrigation.dto.IrrigationRunResponse;
 import com.fertimata.backend.irrigation.dto.IrrigationScheduleRequest;
 import com.fertimata.backend.irrigation.dto.IrrigationScheduleResponse;
 import com.fertimata.backend.irrigation.dto.IrrigationScheduleUpdateRequest;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -167,10 +169,47 @@ public class IrrigationScheduleService {
             String message,
             String commandUid,
             Integer durationSeconds) {
+        // Siram yang berangkat tanpa keterangan lain = lama dari isian jadwal (mode MANUAL).
+        record(id, today, at, result, reasonCode, message, commandUid, durationSeconds,
+                result == IrrigationSchedule.RunResult.STARTED && durationSeconds != null
+                        ? IrrigationRun.DurationSource.MANUAL
+                        : null,
+                null);
+    }
+
+    /** Seperti di atas, ditambah asal lama siram dan jawaban mentah AI (detik, sebelum dipotong batas pompa). */
+    @Transactional
+    public void record(
+            Long id,
+            LocalDate today,
+            Instant at,
+            IrrigationSchedule.RunResult result,
+            String reasonCode,
+            String message,
+            String commandUid,
+            Integer durationSeconds,
+            IrrigationRun.DurationSource durationSource,
+            Double aiDurationSeconds) {
         repository.findById(id).ifPresent(s -> {
             s.recordRun(today, at, result, reasonCode, message, commandUid, durationSeconds);
-            appendHistory(s, today, at, result, reasonCode, message, commandUid, durationSeconds);
+            appendHistory(s, today, at, result, reasonCode, message, commandUid, durationSeconds, durationSource,
+                    aiDurationSeconds);
         });
+    }
+
+    /** Lama siram yang sudah diputuskan untuk sesi yang menunggu pemupukan (dicatat di baris WAITING). */
+    public record Planned(IrrigationRun.DurationSource source, int seconds, Double aiSeconds) {}
+
+    @Transactional(readOnly = true)
+    public Optional<Planned> planned(Long scheduleId, LocalDate date) {
+        return runRepository
+                .findFirstByIrrigationScheduleIdAndRunDateAndResultOrderByIdDesc(
+                        scheduleId, date, IrrigationSchedule.RunResult.WAITING)
+                .filter(r -> r.getDurationSource() != null && r.getDurationSeconds() != null)
+                .map(r -> new Planned(
+                        r.getDurationSource(),
+                        r.getDurationSeconds(),
+                        r.getAiDurationSeconds() == null ? null : r.getAiDurationSeconds().doubleValue()));
     }
 
     /** Riwayat siram terbaru; status perintah pompa diambil dari log perintah aktuator. */
@@ -189,7 +228,9 @@ public class IrrigationScheduleService {
             String reasonCode,
             String message,
             String commandUid,
-            Integer durationSeconds) {
+            Integer durationSeconds,
+            IrrigationRun.DurationSource durationSource,
+            Double aiDurationSeconds) {
         IrrigationRun run = runRepository
                 .findFirstByIrrigationScheduleIdAndRunDateAndResultOrderByIdDesc(
                         schedule.getId(), date, IrrigationSchedule.RunResult.WAITING)
@@ -205,6 +246,9 @@ public class IrrigationScheduleService {
         run.setMessage(schedule.getLastMessage());
         run.setCommandUid(commandUid);
         run.setDurationSeconds(durationSeconds);
+        run.setDurationSource(durationSource);
+        run.setAiDurationSeconds(
+                aiDurationSeconds == null ? null : BigDecimal.valueOf(aiDurationSeconds).setScale(2, RoundingMode.HALF_UP));
         run.setRecordedAt(at);
         runRepository.save(run);
     }
