@@ -83,7 +83,7 @@ class FertilizationCoordinatorTest {
     void setUp() {
         FertilizationProperties properties = new FertilizationProperties(
                 true, Duration.ofSeconds(5), 120, Duration.ofSeconds(5), Duration.ofSeconds(15),
-                Duration.ofSeconds(90), Duration.ofMinutes(15), null);
+                Duration.ofSeconds(90), Duration.ofMinutes(15), null, 3);
         coordinator = new FertilizationCoordinator(repository, service, properties, aiClient, aiInputs,
                 actuatorRepository, commandService, alertService, doses);
         long id = 1;

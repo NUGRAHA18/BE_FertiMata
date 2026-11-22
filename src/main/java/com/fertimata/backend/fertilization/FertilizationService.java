@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +31,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class FertilizationService {
 
     private static final Logger log = LoggerFactory.getLogger(FertilizationService.class);
+
+    /** Pupuk jatuh tempo tetapi AI menilai tidak perlu siram hari itu; status SKIPPED, dicoba lagi di sesi siram berikutnya. */
+    public static final String POSTPONED_NO_WATER = "POSTPONED_NO_WATER";
+
+    private static final int MAX_STREAK_DAYS = 60;
 
     private final FertilizationRunRepository repository;
     private final AiServiceClient aiClient;
@@ -62,6 +68,31 @@ public class FertilizationService {
         return lastFertilized()
                 .map(r -> r.getRunDate().plusDays(intervalDays))
                 .orElseGet(this::today);
+    }
+
+    /**
+     * Berapa hari berturut-turut pupuk tertunda karena AI menilai tidak perlu siram ({@link #POSTPONED_NO_WATER}),
+     * dihitung sampai hari ini (kemarin masih dihitung bila hari ini belum ada sesi siram). Hari sebelum pemupukan
+     * terakhir tidak dihitung. 0 bila tidak ada.
+     */
+    @Transactional(readOnly = true)
+    public int postponedDays() {
+        LocalDate today = today();
+        LocalDate lastFertilized = lastFertilized().map(FertilizationRun::getRunDate).orElse(null);
+        List<LocalDate> dates = repository.runDatesByReasonCode(POSTPONED_NO_WATER, PageRequest.of(0, MAX_STREAK_DAYS));
+        if (dates.isEmpty() || dates.get(0).isBefore(today.minusDays(1))) {
+            return 0;
+        }
+        int days = 0;
+        LocalDate expected = dates.get(0);
+        for (LocalDate date : dates) {
+            if (!date.equals(expected) || (lastFertilized != null && !date.isAfter(lastFertilized))) {
+                break;
+            }
+            days++;
+            expected = expected.minusDays(1);
+        }
+        return days;
     }
 
     public boolean due(LocalDate today, int intervalDays) {

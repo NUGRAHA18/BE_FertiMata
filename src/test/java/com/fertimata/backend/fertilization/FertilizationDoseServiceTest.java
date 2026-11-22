@@ -52,7 +52,7 @@ class FertilizationDoseServiceTest {
     @BeforeEach
     void setUp() {
         service = new FertilizationDoseService(repository, actuatorRepository, calibrations,
-                new FertilizationProperties(true, Duration.ofSeconds(5), 120, null, null, null, null, null));
+                new FertilizationProperties(true, Duration.ofSeconds(5), 120, null, null, null, null, null, null));
         long id = 1;
         for (String code : List.of("DOSING-N", "DOSING-P", "DOSING-K")) {
             Actuator pump = TestFixtures.actuator(id, TestFixtures.device(1L, "RIO-DOSING-01"), code);

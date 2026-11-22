@@ -14,6 +14,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *     (aturan keselamatan menolak pompa siram selama pompa aduk ON)
  * @param stepTimeout batas menunggu ACK dan laporan OFF pompa sebelumnya sebelum dosing dihentikan
  * @param grace langkah yang terlambat lebih dari ini (backend mati) tidak dikejar
+ * @param postponeAlertDays pupuk tertunda (AI menilai tidak perlu siram) sebanyak ini hari berturut-turut = peringatan INFO
  */
 @ConfigurationProperties(prefix = "app.fertilization")
 public record FertilizationProperties(
@@ -24,7 +25,8 @@ public record FertilizationProperties(
         Duration settle,
         Duration stepTimeout,
         Duration grace,
-        Actuators actuators) {
+        Actuators actuators,
+        Integer postponeAlertDays) {
 
     /** Kode aktuator di katalog hardware. */
     public record Actuators(String nitrogen, String phosphorus, String potassium, String stirrer) {
@@ -45,5 +47,6 @@ public record FertilizationProperties(
         stepTimeout = stepTimeout == null ? Duration.ofSeconds(90) : stepTimeout;
         grace = grace == null ? Duration.ofMinutes(15) : grace;
         actuators = actuators == null ? new Actuators(null, null, null, null) : actuators;
+        postponeAlertDays = postponeAlertDays == null || postponeAlertDays < 1 ? 3 : postponeAlertDays;
     }
 }
