@@ -58,7 +58,7 @@ class IrrigationRunHistoryTest {
         ReflectionTestUtils.setField(schedule, "id", 1L);
         schedule.setTimeOfDay(LocalTime.of(6, 0));
         schedule.setDurationSeconds(300);
-        when(repository.findById(1L)).thenReturn(Optional.of(schedule));
+        org.mockito.Mockito.lenient().when(repository.findById(1L)).thenReturn(Optional.of(schedule));
     }
 
     @Test
@@ -103,6 +103,34 @@ class IrrigationRunHistoryTest {
         assertThat(waiting.getReasonCode()).isNull();
         assertThat(waiting.getCommandUid()).isEqualTo("cmd-1");
         assertThat(waiting.getDurationSeconds()).isEqualTo(300);
+        assertThat(waiting.getDurationSource()).isEqualTo(IrrigationRun.DurationSource.MANUAL);
+        assertThat(waiting.getAiDurationSeconds()).isNull();
         assertThat(waiting.getRecordedAt()).isEqualTo(later);
+    }
+
+    @Test
+    void aiSessionKeepsRawAiSecondsAndCanBeReadBackWhileWaiting() {
+        IrrigationRun waiting = new IrrigationRun();
+        waiting.setResult(IrrigationSchedule.RunResult.WAITING);
+        when(runRepository.findFirstByIrrigationScheduleIdAndRunDateAndResultOrderByIdDesc(
+                        1L, TODAY, IrrigationSchedule.RunResult.WAITING))
+                .thenReturn(Optional.of(waiting));
+
+        service.record(1L, TODAY, NOW, IrrigationSchedule.RunResult.WAITING, "FERTILIZING", "Fertilizing first", null,
+                150, IrrigationRun.DurationSource.AI, 212.4);
+
+        assertThat(waiting.getDurationSource()).isEqualTo(IrrigationRun.DurationSource.AI);
+        assertThat(waiting.getAiDurationSeconds()).isEqualByComparingTo("212.40");
+        assertThat(service.planned(1L, TODAY))
+                .contains(new IrrigationScheduleService.Planned(IrrigationRun.DurationSource.AI, 150, 212.4));
+    }
+
+    @Test
+    void nothingIsPlannedWithoutAWaitingSession() {
+        when(runRepository.findFirstByIrrigationScheduleIdAndRunDateAndResultOrderByIdDesc(
+                        1L, TODAY, IrrigationSchedule.RunResult.WAITING))
+                .thenReturn(Optional.empty());
+
+        assertThat(service.planned(1L, TODAY)).isEmpty();
     }
 }
