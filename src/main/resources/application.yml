@@ -141,6 +141,12 @@ app:
       - { code: PEMATANGAN, name: Pematangan, start-hst: 61, end-hst: 74, ec-target-min: 1.2, ec-target-max: 2.5 }
       - { code: PANEN, name: Panen, start-hst: 75, ec-target-min: 1.2, ec-target-max: 2.5 }
 
+  alerts:
+    # Peringatan INFO (kabar rutin) lebih tua dari ini ditutup otomatis agar daftar "Belum ditangani" tidak menumpuk.
+    # WARNING dan CRITICAL tidak pernah ditutup otomatis. Riwayat tetap tersimpan.
+    info-retention:
+      enabled: ${ALERT_INFO_RETENTION_ENABLED:true}
+      max-age: ${ALERT_INFO_RETENTION_MAX_AGE:3d}
   calibration:
     # Nilai sensor/tegangan yang diisi otomatis (sampel lab, uji drift, kalibrasi pompa) tidak boleh lebih tua dari ini.
     reading-max-age: ${CALIBRATION_READING_MAX_AGE:15m}
