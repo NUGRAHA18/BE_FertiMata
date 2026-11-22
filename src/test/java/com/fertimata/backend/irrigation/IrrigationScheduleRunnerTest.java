@@ -61,6 +61,9 @@ class IrrigationScheduleRunnerTest {
     @Mock
     private FertilizationCoordinator fertilization;
 
+    @Mock
+    private IrrigationDurationResolver durations;
+
     private IrrigationScheduleRunner runner;
     private Actuator pump;
 
@@ -72,9 +75,13 @@ class IrrigationScheduleRunnerTest {
                 alertService,
                 new IrrigationProperties(true, "DIST-PUMP", Duration.ofSeconds(30), Duration.ofMinutes(15)),
                 fertilization,
+                durations,
                 Clock.fixed(NOW, ZoneOffset.UTC));
         pump = TestFixtures.actuator(9L, TestFixtures.device(1L, "PANEL-01"), "DIST-PUMP");
         lenient().when(schedules.zone()).thenReturn(WIB);
+        // Mode MANUAL: lama siram = isian jadwal.
+        lenient().when(durations.resolve(any(), any()))
+                .thenAnswer(inv -> IrrigationDurationResolver.manual(inv.getArgument(0)));
         lenient().when(fertilization.beforeIrrigation(any(), any(), any()))
                 .thenReturn(FertilizationCoordinator.Decision.PROCEED);
     }

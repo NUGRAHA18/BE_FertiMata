@@ -260,4 +260,38 @@ class AiServiceClientTest {
 
         assertThat(client(url).health()).isEqualTo("Running Melon AI System API");
     }
+
+    @Test
+    @DisplayName("irrigation: posts the form (with a fresh photo) and reads result.durasi_irigasi")
+    void irrigationSeconds() throws Exception {
+        freshPhoto();
+        String url = serve(AiServiceClient.RUN_IRRIGATION, 200,
+                "{\"status\":\"success\",\"result\":{\"durasi_irigasi\":42.5}}");
+
+        double seconds = client(url).irrigationSeconds(form());
+
+        assertThat(seconds).isEqualTo(42.5);
+        assertThat(uri.get()).isEqualTo(AiServiceClient.RUN_IRRIGATION);
+        assertThat(requestBody.get()).contains("name=\"humidity_tanah\"").contains("filename=\"fresh.jpg\"");
+    }
+
+    @Test
+    @DisplayName("irrigation: a patrol photo is optional, unlike fertilization")
+    void irrigationWithoutPhoto() throws Exception {
+        String url = serve(AiServiceClient.RUN_IRRIGATION, 200,
+                "{\"status\":\"success\",\"result\":{\"durasi_irigasi\":0}}");
+
+        assertThat(client(url).irrigationSeconds(form())).isZero();
+        assertThat(requestBody.get()).doesNotContain("name=\"images\"");
+    }
+
+    @Test
+    @DisplayName("irrigation: an answer without durasi_irigasi is an error")
+    void irrigationBadAnswer() throws Exception {
+        String url = serve(AiServiceClient.RUN_IRRIGATION, 200, "{\"status\":\"success\",\"result\":{}}");
+
+        assertThatThrownBy(() -> client(url).irrigationSeconds(form()))
+                .isInstanceOf(AiServiceException.class)
+                .hasMessageContaining("durasi_irigasi");
+    }
 }

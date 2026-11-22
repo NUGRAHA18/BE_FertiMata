@@ -40,6 +40,7 @@ import org.springframework.web.client.RestClientResponseException;
 public class AiServiceClient {
 
     private static final Logger log = LoggerFactory.getLogger(AiServiceClient.class);
+    static final String RUN_IRRIGATION = "/api/fuzzy_sys/run_irrigation";
     static final String RUN_FERTILIZATION = "/api/fuzzy_sys/run_fertilization";
     static final String FERTILIZATION_SCHEDULE = "/api/schedule/fertilization";
     static final String HISTORY = "/api/history/";
@@ -130,6 +131,22 @@ public class AiServiceClient {
         log.info("AI fuzzy fertilization: N {} s, P {} s, K {} s ({} photo(s) sent)",
                 dose.nitrogenSeconds(), dose.phosphorusSeconds(), dose.potassiumSeconds(), photos.size());
         return dose;
+    }
+
+    /**
+     * Lama siram (detik) dari fuzzy irigasi AI: "berapa lama jika disuruh siram sekarang"; 0 = tidak perlu siram.
+     *
+     * <p>Foto patroli terbaru ikut dikirim bila ada (opsional, beda dengan pupuk); bila AI menolak tanpa foto,
+     * itu muncul sebagai {@link AiServiceException}. Layanan AI mencatat setiap panggilan di riwayatnya sendiri.
+     *
+     * @param form field form {@code run_irrigation} dari {@link AiInputsResponse#irrigation()}; semua wajib terisi
+     */
+    public double irrigationSeconds(Map<String, BigDecimal> form) throws AiServiceException {
+        List<Path> photos = recentPhotos();
+        Map<?, ?> result = result(postForm(RUN_IRRIGATION, "Irrigation", form, photos), RUN_IRRIGATION);
+        double seconds = number(result, "durasi_irigasi", RUN_IRRIGATION);
+        log.info("AI fuzzy irrigation: {} s ({} photo(s) sent)", seconds, photos.size());
+        return seconds;
     }
 
     /** Jadwal dosing di layanan AI ({@code GET /api/schedule/fertilization}); kosong = belum diatur. */
