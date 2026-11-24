@@ -133,7 +133,7 @@ app:
             max-run-seconds: 900
             metadata:
               modbusAddress: "20"
-              channel: R0
+              channel: R3
               load: SSR-40DA -> Panasonic GP-129JXK-P2
           - code: CAMERA-PAN
             name: Arah kamera (timur/barat)
@@ -150,14 +150,15 @@ app:
             max-run-seconds: 60
             metadata:
               modbusAddress: "20"
-              channel: R2
+              channel: R0
           - code: TROLLEY-DIR
             name: Kereta kamera (arah)
             type: TROLLEY_DIRECTION
             description: ON = utara/END, OFF = selatan/HOME. Jangan dibalik saat motor berjalan - diurutkan oleh edge agent.
             metadata:
               modbusAddress: "20"
-              channel: R3
+              channel: R2
+              load: koil MY4N #1
 
       # ---------------------------------------------------------------------------------------------
       - code: GREENHOUSE-01
