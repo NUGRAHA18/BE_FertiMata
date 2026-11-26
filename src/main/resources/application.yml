@@ -203,7 +203,9 @@ app:
   irrigation:
     enabled: ${IRRIGATION_SCHEDULE_ENABLED:true}
     actuator-code: ${IRRIGATION_ACTUATOR_CODE:DIST-PUMP}
-    check-interval: 30s
+    # Jadwal dicek tiap interval ini, jadi pompa menyala paling lambat 5 dtk setelah jam jadwal (dulu 30 dtk = telat
+    # sampai 30 dtk). Aman dicek sering: satu jadwal ditandai sekali per hari (claim) dan AI hanya dipanggil sekali.
+    check-interval: 5s
     # Jadwal yang terlewat lebih lama dari ini (backend mati) tidak dikejar.
     grace: ${IRRIGATION_GRACE:15m}
     # Lama siram = durasi jadwal isian petani (keputusan 4 Nov 2026: ditentukan backend, bukan fuzzy irigasi AI).
