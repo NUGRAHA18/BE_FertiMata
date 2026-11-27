@@ -169,10 +169,12 @@ services:
       - caddy-data:/data
       - caddy-config:/config
 
-  # Public HTTPS for the dashboard through a remotely managed Cloudflare Tunnel (no inbound port, works
-  # behind the campus NAT). In the Zero Trust dashboard the tunnel's public hostname points at
-  # http://caddy:80. Started only with COMPOSE_PROFILES=tunnel and a token in .env. This is separate from
-  # any cloudflared already installed on the host for SSH.
+  # Public HTTPS for the dashboard through Cloudflare Tunnel (no inbound port, works behind the campus
+  # NAT). The tunnel for fertimata.my.id is locally managed (created with `cloudflared tunnel create`,
+  # no Zero Trust dashboard), so the origin is given here with --url; a remotely managed tunnel whose
+  # public hostname points at http://caddy:80 also works with this command. Started only with
+  # COMPOSE_PROFILES=tunnel and a token in .env. This is separate from any cloudflared already
+  # installed on the host for SSH.
   cloudflared:
     image: cloudflare/cloudflared:latest
     profiles: ["tunnel"]
@@ -180,11 +182,26 @@ services:
     logging: *default-logging
     depends_on:
       - caddy
-    command: tunnel --no-autoupdate run
+    command: tunnel --no-autoupdate run --url http://caddy:80
     environment:
       # Not ":?" here: compose interpolates every service, so that would break LAN-only deployments.
       # An empty token makes cloudflared exit with an error in its own logs.
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    mem_limit: 128m
+
+  # SEMENTARA (masa transisi domain, mulai 27 Nov 2026): tunnel lama fertimata.myappsstack.site tetap
+  # hidup supaya pengguna sempat pindah ke fertimata.my.id. Aktif dengan COMPOSE_PROFILES=tunnel,tunnel-legacy.
+  # Hapus layanan ini, profilnya, dan CLOUDFLARE_TUNNEL_TOKEN_LEGACY setelah semua pengguna pindah.
+  cloudflared-legacy:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel-legacy"]
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      - caddy
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN_LEGACY:-}
     mem_limit: 128m
 
 volumes:
