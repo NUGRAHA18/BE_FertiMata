@@ -194,13 +194,13 @@ app:
       - code: RIO-TANK-01
         name: Kotak kendali drum pupuk
         type: MODBUS_IO
-        description: Kotak IP56 di bibir drum - relay 8-ch alamat 21, ADC 7-ch alamat 10, DS18B20 alamat 6.
+        description: Kotak IP56 di bibir drum - relay 8-ch alamat 21, ADC 7-ch alamat 1, DS18B20 alamat 6.
         metadata:
           bus: RS485 /dev/rs485 9600 8N1
-          modbusAddress: "6, 10, 21"
+          modbusAddress: "1, 6, 21"
         sensors:
-          - { code: TANK-EC, metric-key: tank.ec, name: EC larutan, type: SOLUTION_EC, unit: mS/cm, description: "DFR0300 di rakit probe, dikompensasi ke 25 C.", metadata: { modbusAddress: "10", channel: A1 } }
-          - { code: TANK-PH, metric-key: tank.ph, name: pH larutan, type: SOLUTION_PH, unit: pH, description: "PH-4502C di rakit probe, dibaca saat papan EC mati.", metadata: { modbusAddress: "10", channel: A2 } }
+          - { code: TANK-EC, metric-key: tank.ec, name: EC larutan, type: SOLUTION_EC, unit: mS/cm, description: "DFR0300 di rakit probe, dikompensasi ke 25 C.", metadata: { modbusAddress: "1", channel: A1 } }
+          - { code: TANK-PH, metric-key: tank.ph, name: pH larutan, type: SOLUTION_PH, unit: pH, description: "PH-4502C di rakit probe, dibaca saat papan EC mati.", metadata: { modbusAddress: "1", channel: A2 } }
           - { code: TANK-WATER-TEMP, metric-key: tank.water_temperature, name: Suhu larutan, type: SOLUTION_TEMPERATURE, unit: C, description: "DS18B20 untuk kompensasi suhu EC dan pH.", metadata: { modbusAddress: "6" } }
           - code: FLOAT-LOW
             metric-key: tank.float_low_ok
