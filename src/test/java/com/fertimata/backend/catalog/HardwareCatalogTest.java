@@ -79,8 +79,13 @@ class HardwareCatalogTest {
         assertThat(dosingN.maxRunSeconds()).isEqualTo(150);
         HardwareCatalogProperties.ActuatorEntry pan = catalog.devices().get(2).actuators().get(1);
         assertThat(pan.type()).isEqualTo("CAMERA_PAN");
-        assertThat(pan.metadata()).containsEntry("channel", "R1");
-        assertThat(catalog.devices().get(2).actuators().get(2).maxRunSeconds()).isEqualTo(60);
+        // Uji lapangan 27 Nov 2026: pan di K3/R2, trolley jalan di K2/R1. "#" di nilai load harus dikutip.
+        assertThat(pan.metadata())
+                .containsEntry("channel", "R2")
+                .containsEntry("load", "koil+ KM2 (MY4N #2) -> motor JGY-370 12 V");
+        HardwareCatalogProperties.ActuatorEntry trolleyRun = catalog.devices().get(2).actuators().get(2);
+        assertThat(trolleyRun.metadata()).containsEntry("channel", "R1");
+        assertThat(trolleyRun.maxRunSeconds()).isEqualTo(60);
         assertThat(catalog.devices().get(1).metadata()).containsEntry("modbusAddress", "30");
 
         // Every type that must be timed carries its own ceiling, since Rev A has no mechanical timer.

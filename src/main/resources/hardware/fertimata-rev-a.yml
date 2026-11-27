@@ -141,8 +141,8 @@ app:
             description: ON = menghadap barat, OFF = timur. Berhenti sendiri di limit; tunggu 2 s sebelum memotret.
             metadata:
               modbusAddress: "20"
-              channel: R1
-              load: koil+ KM2 (MY4N #2) -> motor JGY-370 12 V
+              channel: R2
+              load: "koil+ KM2 (MY4N #2) -> motor JGY-370 12 V"
           - code: TROLLEY-RUN
             name: Kereta kamera (jalan)
             type: TROLLEY_MOTOR
@@ -150,8 +150,8 @@ app:
             max-run-seconds: 60
             metadata:
               modbusAddress: "20"
-              channel: R2
-              load: pin 9 KM1 (MY4N #1) -> motor trolley
+              channel: R1
+              load: "pin 9 KM1 (MY4N #1) -> motor trolley"
           - code: TROLLEY-DIR
             name: Kereta kamera (arah)
             type: TROLLEY_DIRECTION
@@ -159,7 +159,7 @@ app:
             metadata:
               modbusAddress: "20"
               channel: R3
-              load: koil+ KM1 (MY4N #1)
+              load: "koil+ KM1 (MY4N #1)"
 
       # ---------------------------------------------------------------------------------------------
       - code: GREENHOUSE-01
