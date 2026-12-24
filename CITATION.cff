@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "FertiMata Backend"
+abstract: "Backend for a melon greenhouse: stores MQTT telemetry, sends actuator commands with safety interlocks, and runs irrigation and fertilization schedules."
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/NUGRAHA18/BE_FertiMata"
+# TODO: ganti dengan nama lengkap penulis (urut sesuai paper), afiliasi, ORCID, dan DOI.
+authors:
+  - name: "Tim FertiMata"
+keywords:
+  - smart agriculture
+  - greenhouse
+  - fertigation
+  - MQTT
+  - melon

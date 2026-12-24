@@ -13,7 +13,7 @@
 
     <groupId>com.fertimata</groupId>
     <artifactId>fertimata-backend</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <name>FertiMata Backend</name>
     <description>Backend foundation for the FertiMata smart-agriculture / IoT platform</description>
 

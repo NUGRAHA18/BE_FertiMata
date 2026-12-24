@@ -7,9 +7,9 @@
       "name": "FertiMata team"
     },
     "license": {
-      "name": "Internal project"
+      "name": "MIT"
     },
-    "version": "0.2.0"
+    "version": "1.0.0"
   },
   "servers": [
     {
@@ -18,10 +18,10 @@
     },
     {
       "url": "http://{host}",
-      "description": "Jetson lewat Caddy (same-origin). Tailscale <ip-tailscale> atau IP LAN kampus (bisa berubah).",
+      "description": "Jetson lewat Caddy (same-origin). Isi host dengan IP LAN atau Tailscale Jetson.",
       "variables": {
         "host": {
-          "default": "<ip-tailscale>"
+          "default": "localhost"
         }
       }
     }
