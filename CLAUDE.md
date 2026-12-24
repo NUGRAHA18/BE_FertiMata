@@ -48,7 +48,7 @@ Read `docs/architecture-be.md` for the full rationale; the essentials:
 
 Jetson offline sejak ±29 Nov (pemasangan panel box di lokasi). Saat Jetson online kembali, kerjakan berurutan:
 
-1. **Kirim kode EDGE terbaru ke Jetson** (`origin/main` = `7e4609e`, berisi EDGE PR #9 `tools/uji_relay.sh` dan PR #10 perapian komentar). Jetson tak punya kredensial GitHub: kirim git bundle via SFTP, pull ref `origin/main`.
+1. **Kirim kode EDGE terbaru ke Jetson** (`origin/main` = `8f5fc48`, rilis 1.0.0). Jetson tak punya kredensial GitHub: kirim git bundle via SFTP, pull ref `origin/main`.
 2. **Uji relay panel (unit 20)**: `sudo systemctl stop fertimata-edge`, lalu `bash tools/uji_relay.sh` dari `~/FertiMata/EDGE_FertiMata`. ON 2 detik per kanal; user menekan Enter per kanal dan mencatat apa yang bergerak (log `~/uji-relay-*.txt`). Trolley di tengah rel, air di jalur pompa siram. Setelah selesai `sudo systemctl start fertimata-edge`.
 3. **Cocokkan hasil dengan peta saat ini** (sumber kebenaran = `outputs.*.ch` di `/etc/fertimata/fertimata.yaml`):
    | ch | K | Beban | Status |
@@ -62,4 +62,4 @@ Jetson offline sejak ±29 Nov (pemasangan panel box di lokasi). Saat Jetson onli
 4. **Uji tombol HOME trolley di PWA**: harus menuju sakelar kabel putih-hijau (GPIO line 43). Config HOME/END ditukar 27 Nov 15.24 dan belum diuji ulang.
 5. Opsional: `bash tools/uji_relay.sh 21` untuk relay kotak tangki (27 Nov sudah sesuai peta).
 
-Catatan lain: `docs/komisioning.md` lokal di EDGE (gitignored) masih memakai peta relay lama, jadi satu tes pytest (`test_commissioning_relay_table_matches_output_map`) gagal di laptop; perbarui tabelnya. Stash EDGE `sisa-lokal-sebelum-uji-relay` berisi sisa usang dan boleh dibuang.
+Catatan lain: stash EDGE `sisa-lokal-sebelum-uji-relay` berisi sisa usang dan boleh dibuang.

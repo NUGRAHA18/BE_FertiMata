@@ -6,9 +6,19 @@ abstract: "Backend for a melon greenhouse: stores MQTT telemetry, sends actuator
 version: "1.0.0"
 license: MIT
 repository-code: "https://github.com/NUGRAHA18/BE_FertiMata"
-# TODO: ganti dengan nama lengkap penulis (urut sesuai paper), afiliasi, ORCID, dan DOI.
 authors:
-  - name: "Tim FertiMata"
+  - given-names: "Shofwatul"
+    family-names: "'Uyun"
+  - given-names: "Radipta Basri"
+    family-names: "Wijaya"
+  - given-names: "Agung"
+    family-names: "Nugraha"
+  - given-names: "Moh Nurmanudin"
+    family-names: "Choirunnizam"
+  - given-names: "Gahyaka Ararya Fairuz Rakha Febrila"
+    family-names: "Putra"
+  - given-names: "Zahra Zakila Anindha"
+    family-names: "Rahmanti"
 keywords:
   - smart agriculture
   - greenhouse

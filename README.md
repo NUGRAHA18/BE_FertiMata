@@ -54,6 +54,17 @@ Mosquitto bawaan menerima akses anonim; di luar laptop pakai kredensial & TLS (`
 
 Pakai versi yang sama (tag `v1.0.0`) untuk FE, BE, dan EDGE. Layanan AI dikelola terpisah oleh tim AI dan tidak termasuk lisensi repo ini.
 
+## Tim
+
+| Peran | Nama |
+|---|---|
+| Ketua | Prof. Dr. Ir. Shofwatul 'Uyun, S.T., M.Kom., IPM., ASEAN Eng. |
+| Hardware | Radipta Basri Wijaya |
+| Software | Agung Nugraha |
+| AI | Moh Nurmanudin Choirunnizam |
+| AI | Gahyaka Ararya Fairuz Rakha Febrila Putra |
+| Dokumentasi | Zahra Zakila Anindha Rahmanti |
+
 ## Sitasi dan lisensi
 
 Cara mengutip ada di [CITATION.cff](CITATION.cff). Kode berlisensi [MIT](LICENSE).
