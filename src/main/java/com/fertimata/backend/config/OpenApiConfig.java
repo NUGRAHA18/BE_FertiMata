@@ -35,7 +35,7 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("FertiMata Backend API")
-                        .version("0.2.0")
+                        .version("1.0.0")
                         .description(
                                 """
                                 Backend for the FertiMata smart-agriculture platform.
@@ -64,7 +64,7 @@ public class OpenApiConfig {
                                 """
                                         .formatted(appProperties.mode()))
                         .contact(new Contact().name("FertiMata team"))
-                        .license(new License().name("Internal project")))
+                        .license(new License().name("MIT")))
                 .paths(new Paths()
                         .addPathItem("/captures/{date}/{file}", capturesPath())
                         .addPathItem("/actuator/health", healthPath()))
