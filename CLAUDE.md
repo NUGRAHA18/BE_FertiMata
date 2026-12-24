@@ -43,3 +43,23 @@ Read `docs/architecture-be.md` for the full rationale; the essentials:
 ## Deployment
 
 `deploy/` holds the Jetson stack (Caddy same-origin proxy: `/api`, `/ws`, `/actuator/health` → backend, rest → frontend; Mosquitto; firewall; VAPID key script). Origins allowed by CORS/WebSocket come from `PUBLIC_ORIGINS` in `deploy/.env` — add new hostnames there rather than hard-coding hosts.
+
+## Status lapangan & pekerjaan tertunda (per 4 Des 2026)
+
+Jetson offline sejak ±29 Nov (pemasangan panel box di lokasi). Saat Jetson online kembali, kerjakan berurutan:
+
+1. **Kirim kode EDGE terbaru ke Jetson** (`origin/main` = `7e4609e`, berisi EDGE PR #9 `tools/uji_relay.sh` dan PR #10 perapian komentar). Jetson tak punya kredensial GitHub: kirim git bundle via SFTP, pull ref `origin/main`.
+2. **Uji relay panel (unit 20)**: `sudo systemctl stop fertimata-edge`, lalu `bash tools/uji_relay.sh` dari `~/FertiMata/EDGE_FertiMata`. ON 2 detik per kanal; user menekan Enter per kanal dan mencatat apa yang bergerak (log `~/uji-relay-*.txt`). Trolley di tengah rel, air di jalur pompa siram. Setelah selesai `sudo systemctl start fertimata-edge`.
+3. **Cocokkan hasil dengan peta saat ini** (sumber kebenaran = `outputs.*.ch` di `/etc/fertimata/fertimata.yaml`):
+   | ch | K | Beban | Status |
+   |---|---|---|---|
+   | 0 | K1 | pompa siram (SSR) | belum diuji |
+   | 1 | K2 | trolley jalan (pin 9 KM1) | ✅ 27 Nov |
+   | 2 | K3 | pan kamera (koil+ KM2) | ✅ 27 Nov |
+   | 3 | K4 | arah trolley (koil+ KM1) | belum diuji |
+
+   Tim hardware (4 Des): K1 = relay paling **kiri**, dibaca kiri→kanan. Hipotesis: keterangan kabel 27 Nov dihitung dari kanan sehingga K2/K3 tertukar (sudah diperbaiki: BE #22/V27, EDGE #8). Bila benar, **K1/K4 (pompa siram vs arah trolley) juga tertukar**. Kalau terbukti: ubah `/etc` Jetson (buat cadangan `.bak-…`), EDGE PR (config example+dev), BE PR (katalog `fertimata-rev-a.yml` + migrasi V28).
+4. **Uji tombol HOME trolley di PWA**: harus menuju sakelar kabel putih-hijau (GPIO line 43). Config HOME/END ditukar 27 Nov 15.24 dan belum diuji ulang.
+5. Opsional: `bash tools/uji_relay.sh 21` untuk relay kotak tangki (27 Nov sudah sesuai peta).
+
+Catatan lain: `docs/komisioning.md` lokal di EDGE (gitignored) masih memakai peta relay lama, jadi satu tes pytest (`test_commissioning_relay_table_matches_output_map`) gagal di laptop; perbarui tabelnya. Stash EDGE `sisa-lokal-sebelum-uji-relay` berisi sisa usang dan boleh dibuang.
