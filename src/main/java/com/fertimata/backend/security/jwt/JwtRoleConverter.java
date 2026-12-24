@@ -7,9 +7,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 
-/** Memetakan klaim {@code roles} ke authorities; konverter bawaan hanya membaca klaim {@code scope} OAuth2.
- * Token akses yang terbit sebelum peran ADMIN dihapus (V23) masih membawa "ADMIN"; dianggap OPERATOR sampai
- * kedaluwarsa (beberapa menit) supaya pemakainya tidak ditolak sebelum token diperbarui. */
+/** Mengubah klaim {@code roles} menjadi authorities; bawaan Spring hanya membaca {@code scope}.
+ * Token lama dengan peran ADMIN (dihapus di V23) dianggap OPERATOR sampai kedaluwarsa. */
 
 public class JwtRoleConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
 

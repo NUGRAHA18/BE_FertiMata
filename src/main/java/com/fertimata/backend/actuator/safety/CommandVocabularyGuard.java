@@ -9,8 +9,8 @@ import java.util.Optional;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/** Refuses command names/parameters the actuator type does not accept. Runs first, stops included (400), so a
- * typo like {@code GOTO} fails now instead of as a later {@code UNSUPPORTED} ACK from the edge. */
+/** Menolak (400) nama perintah atau parameter yang tidak diterima tipe aktuator, termasuk perintah stop.
+ * Salah ketik langsung ketahuan, tidak menunggu ACK {@code UNSUPPORTED} dari edge. */
 @Component
 @Order(5)
 public class CommandVocabularyGuard implements CommandGuard {
@@ -61,7 +61,7 @@ public class CommandVocabularyGuard implements CommandGuard {
     private static void checkNumber(Actuator actuator, CommandVocabularyProperties.ParameterRule rule, Object raw) {
         boolean integer = rule.kind() == CommandVocabularyProperties.Kind.INTEGER;
         String expected = "%s must be %s".formatted(rule.name(), integer ? "a whole number" : "a number");
-        // Text such as "2.2" is refused: the edge agent reads the JSON type, not a parsed string.
+        // Teks seperti "2.2" ditolak: edge membaca tipe JSON, bukan hasil parse teks.
         if (!(raw instanceof Number)) {
             throw refusal(actuator, rule, expected);
         }

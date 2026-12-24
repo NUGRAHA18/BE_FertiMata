@@ -12,8 +12,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Membuat operator pertama hanya saat tabel user kosong (tidak menimpa sandi yang sudah diubah);
- * menolak jalan bila sandi tidak diset lewat environment. */
+/** Membuat operator pertama hanya bila tabel user kosong, jadi sandi yang sudah diubah tidak tertimpa.
+ * Menolak jalan bila sandi tidak diatur lewat environment. */
 
 @Component
 @ConditionalOnProperty(prefix = "app.bootstrap", name = "enabled", havingValue = "true")

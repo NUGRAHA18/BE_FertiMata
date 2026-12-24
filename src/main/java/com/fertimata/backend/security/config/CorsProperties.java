@@ -4,8 +4,7 @@ import java.time.Duration;
 import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/** CORS untuk PWA: origin selalu daftar eksplisit tanpa wildcard karena API memakai kredensial;
- * domain produksi diatur lewat environment. */
+/** Origin PWA harus didaftar satu per satu tanpa wildcard karena API memakai kredensial. */
 
 @ConfigurationProperties(prefix = "app.security.cors")
 public record CorsProperties(

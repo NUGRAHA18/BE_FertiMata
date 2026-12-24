@@ -19,8 +19,8 @@ import org.springframework.integration.mqtt.support.MqttHeaders;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessageHandler;
 
-/** Wires the real MQTT client, only when {@code app.mqtt.enabled}; otherwise the loopback is used.
- * No topic strings ({@link MqttTopicResolver}) and no business logic ({@link MqttInboundDispatcher}) here. */
+/** Memasang klien MQTT asli hanya bila {@code app.mqtt.enabled}; selain itu memakai loopback.
+ * Topik ada di {@link MqttTopicResolver}, pemrosesan pesan di {@link MqttInboundDispatcher}. */
 @Configuration
 @ConditionalOnProperty(prefix = "app.mqtt", name = "enabled", havingValue = "true")
 public class MqttIntegrationConfig {
@@ -48,7 +48,7 @@ public class MqttIntegrationConfig {
         if (properties.password() != null && !properties.password().isEmpty()) {
             options.setPassword(properties.password().getBytes(StandardCharsets.UTF_8));
         }
-        // Credentials are never logged, here or anywhere else.
+        // Kredensial tidak boleh di-log.
         log.info("MQTT enabled, broker {} (clientId {})", properties.brokerUrl(), properties.clientId());
         return options;
     }
@@ -98,7 +98,7 @@ public class MqttIntegrationConfig {
         return adapter;
     }
 
-    /** The only bridge from the messaging library: passes topic and body to the dispatcher, nothing more. */
+    /** Meneruskan topik dan isi pesan dari library ke dispatcher. */
     @Bean
     @ServiceActivator(inputChannel = INBOUND_CHANNEL)
     public MessageHandler mqttInboundHandler(MqttInboundDispatcher dispatcher) {

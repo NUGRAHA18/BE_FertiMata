@@ -30,14 +30,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Jadwal siram harian (zona {@code app.cultivation.zone}); lama dibatasi {@code maxRunSeconds} pompa sejak disimpan. */
+/** Jadwal siram harian (zona {@code app.cultivation.zone}); durasi dibatasi {@code maxRunSeconds} pompa saat disimpan. */
 @Service
 public class IrrigationScheduleService {
 
     private static final Logger log = LoggerFactory.getLogger(IrrigationScheduleService.class);
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
-    /** Data yang dibutuhkan runner, lepas dari entity. */
+    /** Data untuk runner, lepas dari entity. */
     public record Due(Long id, LocalTime time, int durationSeconds) {}
 
     private final IrrigationScheduleRepository repository;
@@ -94,7 +94,7 @@ public class IrrigationScheduleService {
             requireFreeTime(time, id);
             if (!time.equals(schedule.getTimeOfDay())) {
                 schedule.setTimeOfDay(time);
-                // Jam baru dihitung dari kemunculan berikutnya: jam yang sudah lewat hari ini mulai besok.
+                // Jam yang sudah lewat hari ini mulai berlaku besok.
                 startFromNextOccurrence(schedule);
             }
         }
@@ -118,7 +118,7 @@ public class IrrigationScheduleService {
         log.info("Irrigation schedule {} deleted", HH_MM.format(schedule.getTimeOfDay()));
     }
 
-    /** Jadwal aktif yang jamnya sudah lewat hari ini dan belum berjalan hari ini. */
+    /** Jadwal aktif yang jamnya sudah lewat dan belum berjalan hari ini. */
     @Transactional(readOnly = true)
     public List<Due> due(LocalDate today, LocalTime now) {
         return repository.findByEnabledTrueOrderByTimeOfDayAsc().stream()
@@ -128,7 +128,7 @@ public class IrrigationScheduleService {
                 .toList();
     }
 
-    /** Satu jadwal aktif sebagai {@link Due}, untuk sesi yang menunggu pemupukan. */
+    /** Satu jadwal aktif, untuk sesi yang menunggu pemupukan. */
     @Transactional(readOnly = true)
     public Optional<Due> find(Long id) {
         return repository.findById(id)
@@ -136,7 +136,8 @@ public class IrrigationScheduleService {
                 .map(s -> new Due(s.getId(), s.getTimeOfDay(), s.getDurationSeconds()));
     }
 
-    /** Menandai jadwal diambil hari ini sebelum perintah dikirim agar restart tidak menyiram dua kali; false bila tak berlaku. */
+    /** Menandai jadwal sudah diambil sebelum perintah dikirim, supaya restart tidak
+     * menyiram dua kali. False bila gagal. */
     @Transactional
     public boolean claim(Long id, LocalDate today, Instant at) {
         Optional<IrrigationSchedule> schedule = repository.findById(id)
@@ -158,7 +159,7 @@ public class IrrigationScheduleService {
         record(id, today, at, result, reasonCode, message, commandUid, null);
     }
 
-    /** Seperti {@link #record}, ditambah durasi yang dikirim ke pompa. Juga ditulis ke riwayat {@code irrigation_run}. */
+    /** Mencatat hasil beserta durasi ke pompa, juga ke riwayat {@code irrigation_run}. */
     @Transactional
     public void record(
             Long id,
@@ -169,7 +170,7 @@ public class IrrigationScheduleService {
             String message,
             String commandUid,
             Integer durationSeconds) {
-        // Siram yang berangkat tanpa keterangan lain = lama dari isian jadwal (mode MANUAL).
+        // Tanpa keterangan lain, lama siram berasal dari isian jadwal (MANUAL).
         record(id, today, at, result, reasonCode, message, commandUid, durationSeconds,
                 result == IrrigationSchedule.RunResult.STARTED && durationSeconds != null
                         ? IrrigationRun.DurationSource.MANUAL
@@ -177,7 +178,7 @@ public class IrrigationScheduleService {
                 null);
     }
 
-    /** Seperti di atas, ditambah asal lama siram dan jawaban mentah AI (detik, sebelum dipotong batas pompa). */
+    /** Seperti di atas, ditambah asal lama siram dan jawaban mentah AI (detik). */
     @Transactional
     public void record(
             Long id,
@@ -197,7 +198,7 @@ public class IrrigationScheduleService {
         });
     }
 
-    /** Lama siram yang sudah diputuskan untuk sesi yang menunggu pemupukan (dicatat di baris WAITING). */
+    /** Lama siram yang sudah diputuskan untuk sesi WAITING. */
     public record Planned(IrrigationRun.DurationSource source, int seconds, Double aiSeconds) {}
 
     @Transactional(readOnly = true)
@@ -212,14 +213,14 @@ public class IrrigationScheduleService {
                         r.getAiDurationSeconds() == null ? null : r.getAiDurationSeconds().doubleValue()));
     }
 
-    /** Riwayat siram terbaru; status perintah pompa diambil dari log perintah aktuator. */
+    /** Riwayat siram terbaru; status perintah diambil dari log perintah aktuator. */
     @Transactional(readOnly = true)
     public PageResponse<IrrigationRunResponse> runs(Pageable pageable) {
         return PageResponse.from(runRepository.findAllByOrderByRunDateDescIdDesc(pageable), r -> IrrigationRunResponse.from(
                 r, r.getCommandUid() == null ? null : commandRepository.findByCommandUid(r.getCommandUid()).orElse(null)));
     }
 
-    /** Satu baris per jadwal per tanggal: sesi WAITING diperbarui dengan hasil akhirnya setelah pemupukan. */
+    /** Satu baris per jadwal per tanggal: sesi WAITING diperbarui dengan hasil akhirnya. */
     private void appendHistory(
             IrrigationSchedule schedule,
             LocalDate date,

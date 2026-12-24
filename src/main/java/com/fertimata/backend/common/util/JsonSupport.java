@@ -8,7 +8,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** Wraps the app {@link ObjectMapper} for JSON columns (payloads, parameters, metadata); Jackson errors never leak. */
+/** Pembungkus {@link ObjectMapper} untuk kolom JSON; error Jackson tidak bocor ke pemanggil. */
 @Component
 public class JsonSupport {
 
@@ -21,12 +21,12 @@ public class JsonSupport {
         this.objectMapper = objectMapper;
     }
 
-    /** Serialises a value to JSON, or returns {@code null} when the value itself is null. */
+    /** Null bila nilainya null. */
     public String toJson(Object value) {
         return value == null ? null : objectMapper.writeValueAsString(value);
     }
 
-    /** Parses JSON text into a map, returning an empty map for null/blank input. */
+    /** Map kosong bila teks null/kosong. */
     public Map<String, Object> toMap(String json) {
         if (json == null || json.isBlank()) {
             return Map.of();
@@ -35,7 +35,7 @@ public class JsonSupport {
         return parsed == null ? Map.of() : Collections.unmodifiableMap(parsed);
     }
 
-    /** Parses a JSON array, returning an empty list for null/blank input. */
+    /** List kosong bila teks null/kosong. */
     public List<Object> toList(String json) {
         if (json == null || json.isBlank()) {
             return List.of();

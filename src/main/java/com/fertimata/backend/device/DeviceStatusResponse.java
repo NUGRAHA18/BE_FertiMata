@@ -3,7 +3,7 @@ package com.fertimata.backend.device;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
-/** Liveness view; includes the timeout so the PWA does not hard-code it. */
+/** Menyertakan batas waktu offline supaya PWA tidak menetapkannya sendiri. */
 @Schema(name = "DeviceStatus")
 public record DeviceStatusResponse(
         Long id,

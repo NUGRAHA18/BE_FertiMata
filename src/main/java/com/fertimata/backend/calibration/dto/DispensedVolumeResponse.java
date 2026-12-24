@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/** Volume keluar satu pompa (Protokol §6): hanya perintah ACK EXECUTED, dipotong perintah berikutnya (mis. OFF). */
+/** Volume keluar satu pompa (Protokol §6); hanya perintah EXECUTED, dipotong perintah berikutnya. */
 @Schema(name = "DispensedVolume")
 public record DispensedVolumeResponse(
         Long actuatorId,

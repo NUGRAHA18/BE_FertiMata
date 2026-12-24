@@ -25,7 +25,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Memakai server HTTP kecil yang meniru Flask tim AI (Ai-code/app/routes/fuzzy_fertigations.py). */
+/** Memakai server HTTP kecil yang meniru Flask tim AI (ai-code/app/routes/fuzzy_fertigations.py). */
 class AiServiceClientTest {
 
     private static final Instant NOW = Instant.parse("2026-10-31T00:00:00Z");
@@ -100,7 +100,7 @@ class AiServiceClientTest {
         return file;
     }
 
-    /** AI menolak tanpa foto, jadi panggilan yang diharapkan sampai ke AI butuh satu foto segar. */
+    /** AI menolak tanpa foto, jadi tiap panggilan butuh satu foto segar. */
     private void freshPhoto() throws IOException {
         photo("2026-10-31/fresh.jpg", NOW.minus(Duration.ofMinutes(30)));
     }

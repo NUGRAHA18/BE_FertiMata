@@ -4,8 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.time.Instant;
 import java.util.Map;
 
-/** Status/heartbeat; any message is proof of life. {@code actuators}: reported states, never assumed from commands.
- * {@code powerSource} (MAINS/BATTERY): Rev A derives it from PZEM-016 (low voltage or no answer = outage). */
+/** Status/heartbeat. {@code actuators}: state laporan alat, bukan tebakan dari perintah.
+ * {@code powerSource} (MAINS/BATTERY): di Rev A ditentukan edge dari PZEM-016. */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record DeviceStatusPayload(
         String deviceId,

@@ -22,24 +22,24 @@ import lombok.Setter;
 public class FertilizationRun extends AuditedEntity {
 
     public enum Status {
-        /** Pompa dosing/aduk sedang dijalankan; sesi siram menunggu. */
+        /** Dosing/aduk sedang berjalan; siram menunggu. */
         IN_PROGRESS,
-        /** Dosis AI sudah dituang (termasuk bila AI memberi 0 detik untuk semua pompa). */
+        /** Dosis selesai dituang, termasuk bila AI memberi 0 detik. */
         DONE,
-        /** Sebagian pompa sempat jalan lalu gagal; dihitung sudah dipupuk agar tidak dobel. */
+        /** Sebagian pompa sempat jalan; dihitung sudah dipupuk supaya tidak dobel. */
         PARTIAL,
-        /** Tidak dituang karena syarat belum terpenuhi (data sensor basi, pompa tidak ada). */
+        /** Tidak dituang karena syarat belum terpenuhi (data basi, pompa tidak ada). */
         SKIPPED,
-        /** Tidak dituang karena AI tidak bisa dipakai, perintah ditolak, atau backend mati. */
+        /** Tidak dituang karena AI gagal, perintah ditolak, atau backend mati. */
         FAILED;
 
-        /** Dihitung sebagai pemupukan terakhir untuk jatuh tempo berikutnya. */
+        /** Dihitung sebagai pemupukan terakhir untuk menentukan jatuh tempo. */
         public boolean dosed() {
             return this == DONE || this == PARTIAL;
         }
     }
 
-    /** Langkah berikutnya yang dikerjakan {@link FertilizationRunner}. */
+    /** Langkah berikutnya untuk {@link FertilizationRunner}. */
     public enum Step {
         PHOSPHORUS,
         POTASSIUM,
@@ -112,12 +112,12 @@ public class FertilizationRun extends AuditedEntity {
     @Column(name = "finished_at")
     private Instant finishedAt;
 
-    /** Asal takaran; null bila jalan ini tidak sampai menentukan takaran. */
+    /** Asal takaran; null bila takaran belum sempat ditentukan. */
     @Enumerated(EnumType.STRING)
     @Column(name = "dose_source", length = 16)
     private FertilizationDoseSetting.Mode doseSource;
 
-    /** Takaran isian petani saat {@link #doseSource} MANUAL. */
+    /** Isian petani bila {@link #doseSource} MANUAL. */
     @Column(name = "manual_nitrogen_ml", precision = 8, scale = 2)
     private BigDecimal manualNitrogenMl;
 
@@ -131,7 +131,7 @@ public class FertilizationRun extends AuditedEntity {
         this.message = message == null || message.length() <= 500 ? message : message.substring(0, 500);
     }
 
-    /** Ada pompa dosing yang sudah diperintah menyala. */
+    /** True bila ada pompa dosing yang sudah diperintah menyala. */
     public boolean anyDosed() {
         return nitrogenCommandUid != null || phosphorusCommandUid != null || potassiumCommandUid != null;
     }

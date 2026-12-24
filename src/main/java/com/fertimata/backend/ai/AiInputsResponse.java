@@ -6,8 +6,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
-/** Snapshot sensor dengan nama field form layanan AI ({@code run_fertilization}/{@code run_irrigation}); hanya dipakai
- * bila {@code readyFor…} true, field kosong/basi bernilai null dan disebut di {@code problems}. */
+/** Bacaan sensor dengan nama field form layanan AI. Pakai hanya bila {@code readyFor…} true;
+ * field kosong atau basi bernilai null dan disebut di {@code problems}. */
 @Schema(name = "AiInputs")
 public record AiInputsResponse(
         Instant generatedAt,

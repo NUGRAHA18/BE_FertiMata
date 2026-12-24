@@ -7,7 +7,7 @@ import java.util.List;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-/** Adaptor {@link User} ke Spring Security; menyimpan account id agar audit perintah aktuator tidak query ulang. */
+/** Adaptor {@link User} ke Spring Security; membawa id akun supaya audit perintah tidak query ulang. */
 
 public class AppUserDetails implements UserDetails {
 

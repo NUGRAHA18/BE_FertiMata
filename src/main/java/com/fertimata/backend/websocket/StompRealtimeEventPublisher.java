@@ -23,8 +23,7 @@ public class StompRealtimeEventPublisher implements RealtimeEventPublisher {
             messagingTemplate.convertAndSend(type.destination(), event);
             messagingTemplate.convertAndSend(RealtimeEventType.FIREHOSE_DESTINATION, event);
         } catch (RuntimeException ex) {
-            // A realtime push is a convenience. Losing it must never fail the transaction that
-            // already persisted the underlying fact.
+            // Gagal mengirim push tidak boleh menggagalkan transaksi yang datanya sudah disimpan.
             log.warn("Could not broadcast {} event: {}", type, ex.getMessage());
         }
     }

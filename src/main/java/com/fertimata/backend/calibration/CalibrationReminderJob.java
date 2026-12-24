@@ -6,7 +6,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Menjalankan {@link CalibrationReminderService} secara berkala. */
 @Component
 @ConditionalOnProperty(prefix = "app.calibration.reminders", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class CalibrationReminderJob {

@@ -18,8 +18,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Persists each command step in its own transaction so the audit row survives a failed publish.
- * Returns detached views, never managed entities, to avoid lazy loading after commit. */
+/** Menyimpan tiap langkah perintah dalam transaksi sendiri supaya catatan audit tetap ada walau pengiriman gagal.
+ * Mengembalikan salinan data, bukan entity, untuk menghindari lazy loading setelah commit. */
 @Component
 public class ActuatorCommandRecorder {
 
@@ -121,6 +121,6 @@ public class ActuatorCommandRecorder {
                 .orElseThrow(() -> new ResourceNotFoundException("User", username));
     }
 
-    /** A freshly persisted command: its id, what to put on the wire, and what to return to the API. */
+    /** Perintah yang baru disimpan: id, isi untuk dikirim ke alat, dan jawaban untuk API. */
     public record Recorded(Long id, OutboundCommand outbound, ActuatorCommandResponse response) {}
 }

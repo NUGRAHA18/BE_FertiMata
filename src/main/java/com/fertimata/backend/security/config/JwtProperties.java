@@ -7,8 +7,7 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-/** Penandatanganan JWT. {@code JWT_SECRET} wajib dari environment tanpa default (startup sengaja gagal);
- * HS256 butuh kunci minimal 256 bit. */
+/** {@code JWT_SECRET} wajib dari environment tanpa nilai bawaan (startup sengaja gagal); HS256 butuh minimal 256 bit. */
 
 @Validated
 @ConfigurationProperties(prefix = "app.security.jwt")

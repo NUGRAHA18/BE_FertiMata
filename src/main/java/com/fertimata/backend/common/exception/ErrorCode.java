@@ -2,7 +2,7 @@ package com.fertimata.backend.common.exception;
 
 import org.springframework.http.HttpStatus;
 
-/** Identifier error yang stabil dan machine-readable, dikembalikan di field {@code error} pada error API. */
+/** Kode error yang stabil untuk klien, dikirim di field {@code error}. */
 public enum ErrorCode {
     VALIDATION_ERROR(HttpStatus.BAD_REQUEST),
     MALFORMED_REQUEST(HttpStatus.BAD_REQUEST),
@@ -15,7 +15,7 @@ public enum ErrorCode {
     AUTHENTICATION_FAILED(HttpStatus.UNAUTHORIZED),
     ACCESS_DENIED(HttpStatus.FORBIDDEN),
     MESSAGING_ERROR(HttpStatus.SERVICE_UNAVAILABLE),
-    /** Layanan AI tim AI tidak diatur, tidak bisa dihubungi, atau menjawab error. */
+    /** Layanan AI tidak diatur, tidak bisa dihubungi, atau menjawab error. */
     AI_SERVICE_ERROR(HttpStatus.BAD_GATEWAY),
     DATABASE_ERROR(HttpStatus.INTERNAL_SERVER_ERROR),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR);

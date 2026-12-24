@@ -15,8 +15,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
-/** Verifies the token in the STOMP CONNECT frame before any subscription; the handshake stays open because
- * browsers cannot set {@code Authorization} on a WebSocket upgrade. */
+/** Memeriksa token di frame STOMP CONNECT. Handshake dibiarkan terbuka karena browser tidak bisa mengirim
+ * header {@code Authorization} saat upgrade WebSocket. */
 public class WebSocketAuthenticationInterceptor implements ChannelInterceptor {
 
     private static final Logger log = LoggerFactory.getLogger(WebSocketAuthenticationInterceptor.class);

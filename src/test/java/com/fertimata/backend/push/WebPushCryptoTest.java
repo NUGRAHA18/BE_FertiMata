@@ -92,7 +92,7 @@ class WebPushCryptoTest {
         assertThat(verifier.verify(EcKeys.decodeBase64Url(parts[2]))).isTrue();
     }
 
-    /** Sisi browser RFC 8291, cukup untuk membuktikan enkripsi bisa dibuka. */
+    /** Dekripsi sisi browser (RFC 8291) untuk membuktikan enkripsinya bisa dibuka. */
     private static byte[] decrypt(byte[] body, ECPrivateKey uaPrivate, byte[] uaPublic, byte[] auth) throws Exception {
         ByteBuffer buffer = ByteBuffer.wrap(body);
         byte[] salt = new byte[16];

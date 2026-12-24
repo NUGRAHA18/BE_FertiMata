@@ -5,7 +5,7 @@ import com.fertimata.backend.device.Device;
 import com.fertimata.backend.sensor.Sensor;
 import java.util.Map;
 
-/** Everything needed to raise an alert; a builder because most alerts set only a few of these fields. */
+/** Data untuk memunculkan alert; memakai builder karena umumnya hanya sebagian field diisi. */
 public record NewAlert(
         String type,
         AlertSeverity severity,
@@ -72,7 +72,7 @@ public record NewAlert(
             return this;
         }
 
-        /** Title and message are cut to their column sizes, so a long detail can never make raising fail. */
+        /** Judul dan pesan dipotong sesuai kolom supaya teks panjang tidak menggagalkan penyimpanan. */
         public NewAlert build() {
             return new NewAlert(
                     type,
@@ -87,7 +87,7 @@ public record NewAlert(
         }
     }
 
-    /** Column sizes of {@code alert.title} and {@code alert.message}. */
+    /** Ukuran kolom {@code alert.title} dan {@code alert.message}. */
     static final int TITLE_LENGTH = 160;
 
     static final int MESSAGE_LENGTH = 1000;

@@ -4,7 +4,7 @@ import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Satu {@link Clock} untuk semua yang bergantung pada "hari ini", supaya bisa dibekukan di test. */
+/** Satu {@link Clock} bersama supaya waktu bisa dibekukan di test. */
 @Configuration
 public class ClockConfig {
 

@@ -20,8 +20,8 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Menerbitkan, merotasi, dan mencabut refresh token. JWT akses pendek dan tak bisa dicabut; refresh token
- * memberi "sesi 7 hari" yang bisa dicabut (ganti sandi, akun nonaktif, logout). */
+/** Menerbitkan, mengganti, dan mencabut refresh token. JWT akses tidak bisa dicabut, jadi umurnya pendek;
+ * refresh token yang membuat sesi panjang tetap bisa dicabut. */
 @Service
 public class RefreshTokenService {
 
@@ -56,8 +56,8 @@ public class RefreshTokenService {
         return new Issued(raw, token.getExpiresAt());
     }
 
-    /** Memakai refresh token: yang lama dicabut, pemiliknya dikembalikan. Semua kegagalan (tak dikenal, kedaluwarsa,
-     * dicabut, akun nonaktif) satu pesan AUTHENTICATION_FAILED agar token bocor tidak bisa diraba. */
+    /** Mencabut token lama dan mengembalikan pemiliknya. Semua kegagalan memakai pesan AUTHENTICATION_FAILED yang sama
+     * supaya token bocor tidak bisa diraba. */
     @Transactional
     public User rotate(String raw) {
         Instant now = Instant.now(clock);
@@ -73,7 +73,7 @@ public class RefreshTokenService {
         return token.getUser();
     }
 
-    /** Logout satu perangkat. Token yang tidak dikenal diabaikan: tujuannya sudah tercapai. */
+    /** Logout satu perangkat; token tak dikenal diabaikan. */
     @Transactional
     public void revoke(String raw) {
         if (raw == null || raw.isBlank()) {
@@ -83,7 +83,7 @@ public class RefreshTokenService {
         token.filter(t -> t.getRevokedAt() == null).ifPresent(t -> t.setRevokedAt(Instant.now(clock)));
     }
 
-    /** Semua sesi akun berakhir: setelah ganti sandi, reset sandi, atau akun dinonaktifkan. */
+    /** Mengakhiri semua sesi akun: ganti/reset sandi atau akun dinonaktifkan. */
     @Transactional
     public int revokeAllForUser(Long userId) {
         int count = repository.revokeAllForUser(userId, Instant.now(clock));
@@ -112,6 +112,6 @@ public class RefreshTokenService {
         }
     }
 
-    /** Refresh token yang baru diterbitkan. {@code value} dikirim ke klien tepat satu kali. */
+    /** {@code value} dikirim ke klien hanya sekali. */
     public record Issued(String value, Instant expiresAt) {}
 }

@@ -4,8 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.time.Instant;
 import java.util.Map;
 
-/** Alert concluded by the edge (hardware-in-loop rules like pump current with relay off, stuck float).
- * {@code severity}: INFO, WARNING or CRITICAL, anything else stored as WARNING; {@code type} is free text. */
+/** Alert dari edge (mis. arus pompa saat relay mati, float macet). {@code severity} selain INFO, WARNING, CRITICAL
+ * disimpan sebagai WARNING; {@code type} teks bebas. */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record DeviceAlertPayload(
         String type,

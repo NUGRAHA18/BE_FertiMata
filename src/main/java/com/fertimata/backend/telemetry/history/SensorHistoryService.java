@@ -15,7 +15,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Min/rata-rata/maks per titik: ≥ 1 jam dari ringkasan (+ mentah untuk jam terakhir), < 1 jam hanya selama retensi. */
+/** Min/rata-rata/maks per titik. ≥ 1 jam dari ringkasan (+ mentah untuk jam terakhir); < 1 jam hanya selama retensi. */
 @Service
 public class SensorHistoryService {
 
@@ -41,7 +41,7 @@ public class SensorHistoryService {
         this.clock = clock;
     }
 
-    /** {@code intervalLabel} null memilih interval terkecil dengan paling banyak {@code target-points} titik. */
+    /** {@code intervalLabel} null = interval terkecil yang tidak melebihi {@code target-points} titik. */
     @Transactional(readOnly = true)
     public SensorHistorySeriesResponse series(Long sensorId, Instant from, Instant to, String intervalLabel) {
         Sensor sensor = sensorService.require(sensorId);
@@ -82,12 +82,12 @@ public class SensorHistoryService {
                 points);
     }
 
-    /** Pembacaan mentah sebelum ini sudah (atau segera) dihapus retensi. Kosong bila retensi mati. */
+    /** Batas data mentah sebelum dihapus retensi; kosong bila retensi mati. */
     Optional<Instant> rawHorizon(Instant now) {
         return retention.enabled() ? Optional.of(now.minus(retention.readingsMaxAge())) : Optional.empty();
     }
 
-    /** Jam sebelum ini sudah stabil di ringkasan: job hanya menghitung ulang dalam {@code rollup-lookback} terakhir. */
+    /** Ringkasan sebelum jam ini sudah stabil; job hanya menghitung ulang {@code rollup-lookback} terakhir. */
     Instant hourlyUntil(Instant now) {
         return now.minus(properties.rollupLookback()).truncatedTo(ChronoUnit.HOURS);
     }
@@ -131,7 +131,7 @@ public class SensorHistoryService {
         return rangeSeconds / interval.seconds() + 1;
     }
 
-    /** Awal titik yang memuat {@code instant}, dengan titik harian mulai tengah malam zona kebun. */
+    /** Awal titik yang memuat {@code instant}; titik harian mulai tengah malam waktu kebun. */
     static Instant align(Instant instant, long stepSeconds, long offsetSeconds) {
         long shifted = instant.getEpochSecond() + offsetSeconds;
         return Instant.ofEpochSecond(Math.floorDiv(shifted, stepSeconds) * stepSeconds - offsetSeconds);

@@ -8,7 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Tanaman di greenhouse untuk dashboard. Atribut riset dihapus (V14); umur/fase berlaku per greenhouse, bukan per tanaman. */
+/** Tanaman untuk dashboard. Umur dan fase berlaku per greenhouse, bukan per tanaman. */
 @Entity
 @Table(name = "plant")
 @Getter

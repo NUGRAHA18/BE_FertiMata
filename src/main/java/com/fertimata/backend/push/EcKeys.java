@@ -14,8 +14,8 @@ import java.security.spec.ECPublicKeySpec;
 import java.util.Arrays;
 import java.util.Base64;
 
-/** Kunci P-256 format Web Push: titik publik tak terkompresi 65 byte ({@code 0x04 || x || y}) dan privat 32 byte,
- * base64url tanpa padding, sama dengan {@code npx web-push generate-vapid-keys} dan {@code PushSubscription.getKey()}. */
+/** Kunci P-256 format Web Push: titik publik 65 byte ({@code 0x04 || x || y}) dan privat 32 byte, base64url tanpa
+ * padding. Sama dengan hasil {@code npx web-push generate-vapid-keys}. */
 final class EcKeys {
 
     static final ECParameterSpec P256 = p256();
@@ -50,7 +50,7 @@ final class EcKeys {
     }
 
     static byte[] decodeBase64Url(String value) {
-        // Browser kadang memberi base64 biasa atau dengan padding; terima keduanya.
+        // Browser kadang memakai base64 biasa atau padding; keduanya diterima.
         String normalised = value.trim().replace('+', '-').replace('/', '_').replace("=", "");
         return B64_DECODER.decode(normalised);
     }
@@ -59,7 +59,7 @@ final class EcKeys {
         return B64_ENCODER.encodeToString(value);
     }
 
-    /** Menulis bilangan sebagai 32 byte big-endian, membuang byte tanda dan menambah nol di depan. */
+    /** Menulis bilangan sebagai 32 byte big-endian: byte tanda dibuang, nol ditambah di depan. */
     private static void copyUnsigned(BigInteger value, byte[] target, int offset) {
         byte[] bytes = value.toByteArray();
         int length = Math.min(bytes.length, 32);

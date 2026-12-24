@@ -11,8 +11,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/** Deserialises telemetry and hands it to {@link TelemetryIngestService}, which owns all logic so broker,
- * simulator and dev endpoint behave the same. */
+/** Mengurai telemetri lalu menyerahkannya ke {@link TelemetryIngestService}, supaya broker, simulator, dan
+ * endpoint dev berperilaku sama. */
 @Component
 public class TelemetryMqttHandler implements MqttMessageHandler {
 
@@ -48,7 +48,7 @@ public class TelemetryMqttHandler implements MqttMessageHandler {
         try {
             ingestService.ingest(deviceCode, telemetry.timestamp(), telemetry.data(), TelemetrySource.MQTT);
         } catch (TelemetryValidationException ex) {
-            // Expected for a device sending something unusable; not worth a stack trace.
+            // Wajar bila alat mengirim data yang tidak bisa dipakai; tidak perlu stack trace.
             log.warn("Rejected telemetry from {}: {}", deviceCode, ex.getMessage());
         }
     }

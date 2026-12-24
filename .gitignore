@@ -1,8 +1,8 @@
-# Build output
+# Hasil build
 target/
 !.mvn/wrapper/maven-wrapper.jar
 
-# Secrets - never commit these. Use .env.example as the template.
+# Rahasia - jangan pernah di-commit. Pakai .env.example sebagai templat.
 .env
 .env.*
 !.env.example
@@ -21,7 +21,7 @@ target/
 .DS_Store
 Thumbs.db
 
-# Logs and local data
+# Log dan data lokal
 *.log
 logs/
 docker/mosquitto/data/

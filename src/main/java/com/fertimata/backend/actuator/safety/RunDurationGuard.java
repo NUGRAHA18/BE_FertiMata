@@ -7,8 +7,9 @@ import java.util.Map;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/** Activating commands need a whole-second run time within limits when the type is in {@code timed-types} or has
- * {@code maxRunSeconds}. Rev A has no mechanical timer relay; this plus the edge watchdog stop runaway outputs. */
+/** Perintah aktivasi wajib berdurasi (detik bulat) bila tipenya ada di {@code timed-types} atau punya
+ * {@code maxRunSeconds}. Rev A tidak punya timer mekanis; hanya ini dan watchdog
+ * edge yang mencegah alat menyala terus. */
 @Component
 @Order(10)
 public class RunDurationGuard implements CommandGuard {
@@ -56,7 +57,7 @@ public class RunDurationGuard implements CommandGuard {
                 return seconds;
             }
         } catch (NumberFormatException | ArithmeticException ignored) {
-            // Falls through to the rejection below.
+            // Lanjut ke penolakan di bawah.
         }
         throw new InvalidCommandException(
                 "%s must be a positive whole number of seconds".formatted(parameter),

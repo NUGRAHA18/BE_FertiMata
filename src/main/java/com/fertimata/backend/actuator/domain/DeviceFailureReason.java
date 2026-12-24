@@ -3,8 +3,8 @@ package com.fertimata.backend.actuator.domain;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Parsed device {@code errorMessage} "CODE: text" (MQTT contract §4.3); without prefix the whole text, null code.
- * Codes are not enumerated: the edge owns that vocabulary and an unknown code must not reject the ACK. */
+/** Memecah {@code errorMessage} alat "KODE: teks" (kontrak MQTT §4.3); tanpa awalan, kodenya null.
+ * Kode tidak didaftar di sini: edge pemiliknya, dan kode baru tidak boleh membuat ACK ditolak. */
 public record DeviceFailureReason(String code, String text) {
 
     public static final int MAX_CODE_LENGTH = 64;

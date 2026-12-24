@@ -30,16 +30,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Debit pompa dan volume larutan (Protokol-Data.md §6, §8): durasi perintah ACK EXECUTED × debit kalibrasi terakhir
- * sebelum perintah. Volume nominal: backend tidak tahu apakah selang benar-benar berisi.
- */
+/** Debit pompa dan volume larutan (Protokol-Data.md §6, §8): durasi perintah EXECUTED × debit kalibrasi yang berlaku
+ * saat itu. Volume nominal; backend tidak tahu apakah selang benar-benar berisi. */
 @Service
 public class PumpCalibrationService {
 
     private static final Logger log = LoggerFactory.getLogger(PumpCalibrationService.class);
 
-    /** Perintah setelah {@code to} masih dibaca sejauh ini, supaya run terakhir bisa dipotong oleh OFF-nya. */
+    /** Perintah setelah {@code to} dibaca sejauh ini supaya OFF untuk run terakhir ikut terhitung. */
     private static final Duration LOOKAHEAD = Duration.ofHours(6);
 
     private final ActuatorService actuatorService;
@@ -183,7 +181,7 @@ public class PumpCalibrationService {
                 continue;
             }
             BigDecimal seconds = requested.get();
-            // Perintah berikutnya pada pompa yang sama (OFF, atau ON baru) mengakhiri run ini lebih awal.
+            // Perintah berikutnya pada pompa yang sama mengakhiri run ini lebih awal.
             if (i + 1 < executed.size()) {
                 Duration gap = Duration.between(command.getExecutedAt(), executed.get(i + 1).getExecutedAt());
                 BigDecimal gapSeconds = BigDecimal.valueOf(gap.toMillis()).movePointLeft(3);
@@ -232,7 +230,7 @@ public class PumpCalibrationService {
 
     // ── Pembantu ──────────────────────────────────────────────────────────────
 
-    /** Daftar diurutkan menurun; yang pertama yang tidak lebih baru dari {@code at}. */
+    /** Daftar urut menurun; ambil yang pertama tidak lebih baru dari {@code at}. */
     static ActuatorCalibration validAt(List<ActuatorCalibration> calibrations, Instant at) {
         for (ActuatorCalibration c : calibrations) {
             if (!c.getCalibratedAt().isAfter(at)) {
@@ -242,7 +240,7 @@ public class PumpCalibrationService {
         return null;
     }
 
-    /** Total volume / total durasi: ulangan yang lebih lama ikut berbobot lebih besar, seperti seharusnya. */
+    /** Total volume / total durasi, supaya ulangan yang lebih lama berbobot lebih besar. */
     static BigDecimal pooledFlow(List<PumpCalibrationRequest.Trial> trials) {
         BigDecimal volume = BigDecimal.ZERO;
         BigDecimal seconds = BigDecimal.ZERO;

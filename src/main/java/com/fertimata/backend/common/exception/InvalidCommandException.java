@@ -2,7 +2,7 @@ package com.fertimata.backend.common.exception;
 
 import java.util.Map;
 
-/** Thrown when an actuator command cannot be accepted (unknown type, disabled actuator, ...). */
+/** Perintah aktuator tidak bisa diterima (tipe tak dikenal, aktuator nonaktif, dll.). */
 public class InvalidCommandException extends ApiException {
 
     public InvalidCommandException(String message) {

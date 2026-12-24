@@ -23,16 +23,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Jadwal pupuk: jarak hari milik layanan AI ({@code dosing_schedules}, satu baris), riwayat jalan milik backend.
- * Jatuh tempo = tanggal DONE/PARTIAL terakhir + {@code interval_days}; belum pernah = jatuh tempo.
- */
+/** Jadwal pupuk: jarak hari milik layanan AI, riwayat milik backend. Jatuh tempo = tanggal DONE/PARTIAL terakhir +
+ * {@code interval_days}; belum pernah dipupuk = jatuh tempo. */
 @Service
 public class FertilizationService {
 
     private static final Logger log = LoggerFactory.getLogger(FertilizationService.class);
 
-    /** Pupuk jatuh tempo tetapi AI menilai tidak perlu siram hari itu; status SKIPPED, dicoba lagi di sesi siram berikutnya. */
+    /** Pupuk jatuh tempo, tetapi AI menilai tidak perlu siram; dicoba lagi di sesi berikutnya. */
     public static final String POSTPONED_NO_WATER = "POSTPONED_NO_WATER";
 
     private static final int MAX_STREAK_DAYS = 60;
@@ -56,25 +54,21 @@ public class FertilizationService {
         this.clock = clock;
     }
 
-    /** Pemupukan terakhir yang benar-benar menuang (DONE/PARTIAL). */
+    /** Pemupukan terakhir yang menuang (DONE/PARTIAL). */
     @Transactional(readOnly = true)
     public Optional<FertilizationRun> lastFertilized() {
         return repository.findFirstByStatusInOrderByRunDateDescIdDesc(
                 EnumSet.of(FertilizationRun.Status.DONE, FertilizationRun.Status.PARTIAL));
     }
 
-    /** Tanggal jatuh tempo berikutnya untuk interval ini. */
     public LocalDate nextDueDate(int intervalDays) {
         return lastFertilized()
                 .map(r -> r.getRunDate().plusDays(intervalDays))
                 .orElseGet(this::today);
     }
 
-    /**
-     * Berapa hari berturut-turut pupuk tertunda karena AI menilai tidak perlu siram ({@link #POSTPONED_NO_WATER}),
-     * dihitung sampai hari ini (kemarin masih dihitung bila hari ini belum ada sesi siram). Hari sebelum pemupukan
-     * terakhir tidak dihitung. 0 bila tidak ada.
-     */
+    /** Jumlah hari berturut-turut pupuk tertunda ({@link #POSTPONED_NO_WATER}) sejak pemupukan terakhir sampai hari ini.
+     * Kemarin tetap dihitung bila hari ini belum ada sesi siram. */
     @Transactional(readOnly = true)
     public int postponedDays() {
         LocalDate today = today();
@@ -99,10 +93,7 @@ public class FertilizationService {
         return !nextDueDate(intervalDays).isAfter(today);
     }
 
-    /**
-     * Baris jadwal AI yang dipakai. Model AI menyebut "satu baris saja"; bila ternyata lebih dari satu, yang
-     * dibuat paling awal (id terkecil) dipakai.
-     */
+    /** Layanan AI seharusnya hanya punya satu baris; bila lebih, dipakai yang id-nya terkecil. */
     public static Optional<AiServiceClient.FertilizationInterval> pick(List<AiServiceClient.FertilizationInterval> rows) {
         return rows.stream().min(Comparator.comparingLong(AiServiceClient.FertilizationInterval::id));
     }
@@ -138,7 +129,7 @@ public class FertilizationService {
                 active);
     }
 
-    /** Menyimpan jarak hari di layanan AI: mengubah baris yang ada, atau membuatnya bila belum ada. */
+    /** Menyimpan jarak hari di layanan AI: mengubah baris yang ada, atau membuatnya. */
     public FertilizationScheduleResponse setInterval(int intervalDays) {
         try {
             Optional<AiServiceClient.FertilizationInterval> row = pick(aiClient.fertilizationIntervals());
@@ -154,7 +145,7 @@ public class FertilizationService {
         return schedule();
     }
 
-    /** Menghapus jadwal pupuk di layanan AI: pemupukan otomatis berhenti. */
+    /** Menghapus jadwal di layanan AI; pemupukan otomatis berhenti. */
     public FertilizationScheduleResponse deleteInterval() {
         try {
             for (AiServiceClient.FertilizationInterval row : aiClient.fertilizationIntervals()) {

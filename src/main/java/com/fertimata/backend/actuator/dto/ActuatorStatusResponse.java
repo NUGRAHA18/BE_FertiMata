@@ -4,7 +4,7 @@ import com.fertimata.backend.actuator.domain.Actuator;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
-/** Last device-reported state; {@code currentState} is null until reported, never guessed from sent commands. */
+/** {@code currentState} null sampai alat melapor; tidak ditebak dari perintah yang dikirim. */
 @Schema(name = "ActuatorStatus")
 public record ActuatorStatusResponse(
         Long id, String code, boolean enabled, String currentState, Instant stateUpdatedAt, String deviceCode) {

@@ -255,7 +255,7 @@ class ActuatorCommandServiceTest {
         command.markNoResponse("Alat tidak menjawab", Instant.now());
         when(commandRepository.findByCommandUid("cmd-7")).thenReturn(Optional.of(command));
 
-        // Edge menahan ACK di outbox selama MQTT putus; perintahnya sudah kedaluwarsa saat tiba.
+        // Edge menahan ACK selama MQTT putus; perintahnya sudah kedaluwarsa saat ACK tiba.
         commandService.applyAcknowledgement(
                 "JETSON-001", new CommandAckPayload("cmd-7", false, "OFF", Instant.now(), "EXPIRED: perintah sudah kedaluwarsa"));
 

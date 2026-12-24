@@ -11,7 +11,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Everything the main dashboard needs in one response, so the PWA's first screen is a single request. */
+/** Semua data Beranda dalam satu respons, supaya layar pertama PWA cukup satu permintaan. */
 @Schema(name = "DashboardOverview")
 public record DashboardOverviewResponse(
         SystemSection system,
@@ -23,7 +23,7 @@ public record DashboardOverviewResponse(
         List<ActivityEntry> recentActivity,
         @Schema(description = "Null when no planting cycle is active") CultivationSection cultivation) {
 
-    /** Siklus tanam aktif hari ini untuk kartu Beranda dan fuzzy dosing; currentPhase null bila HST di luar fase. */
+    /** Siklus tanam aktif untuk kartu Beranda; currentPhase null bila HST di luar fase. */
     @Schema(name = "DashboardCultivationSection")
     public record CultivationSection(
             Long cycleId,
@@ -37,7 +37,7 @@ public record DashboardOverviewResponse(
             Long daysUntilNextPhase,
             long plantCount) {}
 
-    /** Backend runtime info; DEVELOPMENT mode means mock messaging and the simulator may be active. */
+    /** Info backend; mode DEVELOPMENT berarti messaging tiruan dan simulator mungkin aktif. */
     @Schema(name = "DashboardSystemSection")
     public record SystemSection(
             String mode, String messagingTransport, boolean messagingConnected, Instant generatedAt) {}
@@ -54,10 +54,9 @@ public record DashboardOverviewResponse(
     @Schema(name = "DashboardAlertSection")
     public record AlertSection(long unacknowledged, long critical, long warning, List<AlertResponse> active) {}
 
-    /**
-     * Activity feed line; render from the structured fields, summary/detail are fallbacks. {@code status}: command status
-     * or alert severity; {@code actor}: username or command/alert source.
-     */
+    /** Satu baris aktivitas. Tampilkan dari field terstruktur; summary/detail hanya
+     * cadangan. {@code status}: status perintah
+     * atau tingkat alert; {@code actor}: username atau asal perintah/alert. */
     @Schema(name = "DashboardActivityEntry")
     public record ActivityEntry(
             @Schema(example = "ACTUATOR_COMMAND") String kind,

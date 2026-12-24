@@ -31,11 +31,9 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
-/**
- * Memanggil layanan AI tim AI (repo Fertigation_Service). Kode AI tidak diubah: backend mengikuti route dan Swagger
- * mereka ({@code ai-code/app/routes}, {@code ai-code/app/docs/swagger_docs.py}). Semua jawaban AI berbentuk
- * {@code {"status": "success"|"error", "result"|"data"|"message": ...}}.
- */
+/** Pemanggil layanan AI tim AI (repo Fertigation_Service). Backend mengikuti route dan Swagger mereka
+ * ({@code ai-code/app/routes}, {@code ai-code/app/docs/swagger_docs.py}). Bentuk jawaban:
+ * {@code {"status": "success"|"error", "result"|"data"|"message": ...}}. */
 @Component
 public class AiServiceClient {
 
@@ -49,13 +47,13 @@ public class AiServiceClient {
     private static final List<String> PHOTO_EXTENSIONS = List.of(".jpg", ".jpeg", ".png");
     private static final int PHOTO_SEARCH_DEPTH = 6;
 
-    /** {@code /health} dipanggil berkala untuk indikator di aplikasi: jangan menunggu selama YOLO (timeout utama). */
+    /** {@code /health} dipanggil berkala, jadi tidak boleh menunggu selama YOLO (timeout utama). */
     static final Duration HEALTH_TIMEOUT = Duration.ofSeconds(5);
 
     /** Durasi pompa dosing (detik) dari fuzzy fertigasi AI. */
     public record Dose(double nitrogenSeconds, double phosphorusSeconds, double potassiumSeconds) {}
 
-    /** Satu baris {@code dosing_schedules} layanan AI: dosing tiap {@code intervalDays} hari. */
+    /** Satu baris {@code dosing_schedules} AI: dosing tiap {@code intervalDays} hari. */
     public record FertilizationInterval(long id, int intervalDays) {}
 
     /** Jenis riwayat inferensi AI ({@code /api/history/{kind}}). */
@@ -92,8 +90,7 @@ public class AiServiceClient {
         this.properties = properties;
         this.captures = captures;
         this.clock = clock;
-        // Buffered: body dikirim dengan Content-Length, bukan chunked. Server WSGI (Flask/Werkzeug) bisa
-        // membaca body chunked sebagai kosong, sehingga form sampai ke AI tanpa isi.
+        // Body dikirim dengan Content-Length, bukan chunked: Flask/Werkzeug bisa membaca body chunked sebagai kosong.
         this.restClient = RestClient.builder()
                 .requestFactory(new BufferingClientHttpRequestFactory(factory(properties.timeout())))
                 .build();
@@ -112,15 +109,11 @@ public class AiServiceClient {
         return properties.configured();
     }
 
-    /**
-     * Durasi pompa dosing N, P, K (detik) dari fuzzy fertigasi AI.
+    /** Durasi pompa dosing N, P, K (detik) dari fuzzy fertigasi AI. Foto patroli ikut dikirim untuk memperkirakan
+     * defisiensi daun. Setiap panggilan tercatat di riwayat AI.
      *
-     * <p>Foto patroli terbaru ikut dikirim: {@code run_fertilization} memperkirakan defisiensi N/P/K dari foto daun.
-     * Layanan AI mencatat setiap panggilan ini di riwayatnya sendiri.
-     *
-     * @param form field form {@code run_fertilization} dari {@link AiInputsResponse#fertilization()}; semua wajib terisi
-     * @throws NoPhotoException tidak ada foto patroli dalam {@code fertilization-photo-max-age}; AI tidak dipanggil
-     */
+     * @param form field form dari {@link AiInputsResponse#fertilization()}; semua wajib terisi
+     * @throws NoPhotoException tidak ada foto dalam {@code fertilization-photo-max-age}; AI tidak dipanggil */
     public Dose fertilizationDose(Map<String, BigDecimal> form) throws AiServiceException {
         List<Path> photos = requirePhotos(properties.fertilizationPhotoMaxAge());
         Map<?, ?> result = result(postForm(RUN_FERTILIZATION, "Fertilization", form, photos), RUN_FERTILIZATION);
@@ -133,14 +126,10 @@ public class AiServiceClient {
         return dose;
     }
 
-    /**
-     * Lama siram (detik) dari fuzzy irigasi AI: "berapa lama jika disuruh siram sekarang"; 0 = tidak perlu siram.
+    /** Lama siram (detik) dari fuzzy irigasi AI bila menyiram sekarang; 0 = tidak perlu siram. Foto patroli opsional;
+     * bila AI menolak tanpa foto, muncul {@link AiServiceException}. Setiap panggilan tercatat di riwayat AI.
      *
-     * <p>Foto patroli terbaru ikut dikirim bila ada (opsional, beda dengan pupuk); bila AI menolak tanpa foto,
-     * itu muncul sebagai {@link AiServiceException}. Layanan AI mencatat setiap panggilan di riwayatnya sendiri.
-     *
-     * @param form field form {@code run_irrigation} dari {@link AiInputsResponse#irrigation()}; semua wajib terisi
-     */
+     * @param form field form dari {@link AiInputsResponse#irrigation()}; semua wajib terisi */
     public double irrigationSeconds(Map<String, BigDecimal> form) throws AiServiceException {
         List<Path> photos = recentPhotos();
         Map<?, ?> result = result(postForm(RUN_IRRIGATION, "Irrigation", form, photos), RUN_IRRIGATION);
@@ -149,7 +138,7 @@ public class AiServiceClient {
         return seconds;
     }
 
-    /** Jadwal dosing di layanan AI ({@code GET /api/schedule/fertilization}); kosong = belum diatur. */
+    /** Jadwal dosing di layanan AI; kosong = belum diatur. */
     public List<FertilizationInterval> fertilizationIntervals() throws AiServiceException {
         Object result = send(restClient.get().uri(url(FERTILIZATION_SCHEDULE)), FERTILIZATION_SCHEDULE).get("result");
         if (!(result instanceof List<?> rows)) {
@@ -162,7 +151,7 @@ public class AiServiceClient {
         return intervals;
     }
 
-    /** {@code POST /api/schedule/fertilization}: membuat jadwal dosing tiap {@code intervalDays} hari. */
+    /** Membuat jadwal dosing tiap {@code intervalDays} hari. */
     public FertilizationInterval createFertilizationInterval(int intervalDays) throws AiServiceException {
         Map<?, ?> response = send(
                 restClient.post().uri(url(FERTILIZATION_SCHEDULE)).contentType(MediaType.APPLICATION_JSON)
@@ -171,7 +160,7 @@ public class AiServiceClient {
         return interval(response.get("data"));
     }
 
-    /** {@code PUT /api/schedule/fertilization}: mengganti interval jadwal dosing {@code id}. */
+    /** Mengganti jarak hari jadwal dosing {@code id}. */
     public FertilizationInterval updateFertilizationInterval(long id, int intervalDays) throws AiServiceException {
         Map<?, ?> response = send(
                 restClient.put().uri(url(FERTILIZATION_SCHEDULE)).contentType(MediaType.APPLICATION_JSON)
@@ -180,12 +169,11 @@ public class AiServiceClient {
         return interval(response.get("data"));
     }
 
-    /** {@code DELETE /api/schedule/fertilization/{id}}. */
     public void deleteFertilizationInterval(long id) throws AiServiceException {
         sendNoBody(restClient.delete().uri(url(FERTILIZATION_SCHEDULE + "/" + id)), FERTILIZATION_SCHEDULE);
     }
 
-    /** Riwayat inferensi yang dicatat layanan AI sendiri ({@code GET /api/history/{kind}?limit=}), terbaru dulu. */
+    /** Riwayat inferensi milik layanan AI, terbaru dulu. */
     public List<Map<String, Object>> history(HistoryKind kind, int limit) throws AiServiceException {
         String path = HISTORY + kind.path;
         Object result = send(restClient.get().uri(url(path) + "?limit=" + limit), path).get("result");
@@ -203,10 +191,7 @@ public class AiServiceClient {
         return history;
     }
 
-    /**
-     * Deteksi YOLO ({@code POST /api/detect/{kind}}). Hasilnya diteruskan apa adanya: defisiensi = persen per kelas,
-     * penyakit = daftar label.
-     */
+    /** Deteksi YOLO; hasil diteruskan apa adanya: defisiensi = persen per kelas, penyakit = daftar label. */
     public Object detect(DetectionKind kind, List<? extends Resource> images) throws AiServiceException {
         if (images.isEmpty()) {
             throw new AiServiceException("No photo to send to the AI service");
@@ -219,7 +204,7 @@ public class AiServiceClient {
         return response.get("result");
     }
 
-    /** {@code GET /health}: pesan layanan AI bila hidup. */
+    /** Pesan {@code /health} layanan AI bila hidup. */
     public String health() throws AiServiceException {
         Map<?, ?> response;
         requireConfigured();
@@ -233,7 +218,7 @@ public class AiServiceClient {
         return response == null ? null : String.valueOf(response.get("message"));
     }
 
-    /** AI menolak permintaan tanpa foto, jadi tanpa foto segar AI tidak dipanggil. */
+    /** AI menolak permintaan tanpa foto, jadi tidak dipanggil bila tidak ada foto segar. */
     private List<Path> requirePhotos(Duration maxAge) throws NoPhotoException {
         List<Path> photos = recentPhotos(maxAge);
         if (photos.isEmpty()) {
@@ -243,7 +228,7 @@ public class AiServiceClient {
         return photos;
     }
 
-    /** Foto patroli dalam {@code photo-max-age} (paling banyak {@code irrigation-photos}), terbaru dulu. */
+    /** Foto patroli dalam {@code photoMaxAge}, terbaru dulu, paling banyak {@code irrigation-photos}. */
     public List<Path> recentPhotos() {
         return recentPhotos(properties.photoMaxAge());
     }
@@ -286,7 +271,7 @@ public class AiServiceClient {
         return send(restClient.post().uri(url(path)).contentType(MediaType.MULTIPART_FORM_DATA).body(body), path);
     }
 
-    /** Mengirim permintaan dan mengembalikan jawaban berstatus success; selain itu {@link AiServiceException}. */
+    /** Mengembalikan jawaban berstatus success; selain itu {@link AiServiceException}. */
     private Map<?, ?> send(RestClient.RequestHeadersSpec<?> request, String path) throws AiServiceException {
         requireConfigured();
         Map<?, ?> response;
@@ -303,7 +288,7 @@ public class AiServiceClient {
         return response;
     }
 
-    /** Untuk jawaban tanpa isi (DELETE layanan AI menjawab 204). */
+    /** Untuk jawaban tanpa isi (DELETE menjawab 204). */
     private void sendNoBody(RestClient.RequestHeadersSpec<?> request, String path) throws AiServiceException {
         requireConfigured();
         try {

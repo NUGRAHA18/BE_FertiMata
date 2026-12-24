@@ -20,14 +20,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-/** Peringatan penting → notifikasi HP, dikirim setelah commit di thread sendiri agar server push yang lambat tidak
- * menahan ingest/perintah. Tanpa antrean ulang: server push menyimpannya selama {@code app.push.ttl}. */
+/** Mengirim peringatan penting ke HP setelah commit, di thread sendiri supaya server push yang lambat tidak menahan
+ * ingest/perintah. Tanpa antrean ulang: server push menyimpannya selama {@code app.push.ttl}. */
 @Service
 public class PushNotificationService {
 
     private static final Logger log = LoggerFactory.getLogger(PushNotificationService.class);
 
-    /** Batas teks supaya payload tetap jauh di bawah batas 4 KB Web Push. */
+    /** Menjaga payload jauh di bawah batas 4 KB Web Push. */
     private static final int MAX_BODY = 600;
 
     private final WebPushClient client;
@@ -75,7 +75,7 @@ public class PushNotificationService {
         });
     }
 
-    /** Notifikasi uji ke semua browser milik akun ini, ditunggu hasilnya supaya operator tahu berhasil. */
+    /** Notifikasi uji ke semua browser akun ini; hasilnya ditunggu supaya operator tahu berhasil. */
     public PushTestResponse sendTest(String username) {
         Map<String, Object> message = new LinkedHashMap<>();
         message.put("title", "Notifikasi FertiMata aktif");
@@ -110,7 +110,7 @@ public class PushNotificationService {
         return new PushTestResponse(delivered, removed, failed);
     }
 
-    /** Payload untuk service worker: {@code tag} mencegah peringatan sama menumpuk, {@code url} dibuka saat diketuk. */
+    /** Payload untuk service worker: {@code tag} mencegah notifikasi menumpuk, {@code url} dibuka saat diketuk. */
     byte[] payload(AlertResponse alert) {
         Map<String, Object> message = new LinkedHashMap<>();
         message.put("title", alert.title());

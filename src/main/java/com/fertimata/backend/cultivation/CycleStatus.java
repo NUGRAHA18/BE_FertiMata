@@ -1,6 +1,6 @@
 package com.fertimata.backend.cultivation;
 
-/** Status satu siklus tanam. Hanya satu siklus boleh {@link #ACTIVE} pada satu waktu. */
+/** Status siklus tanam; paling banyak satu {@link #ACTIVE}. */
 public enum CycleStatus {
     PLANNED,
     ACTIVE,

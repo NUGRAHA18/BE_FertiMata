@@ -31,7 +31,7 @@ import org.mockito.quality.Strictness;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class CultivationServiceTest {
 
-    /** 2026-10-20 00:30 WIB = 2026-10-19 17:30 UTC: the WIB date must win, not the UTC one. */
+    /** 2026-10-20 00:30 WIB = 2026-10-19 17:30 UTC: tanggal WIB yang harus dipakai. */
     private static final Instant NOW = Instant.parse("2026-10-19T17:30:00Z");
     private static final ZoneId WIB = ZoneId.of("Asia/Jakarta");
 

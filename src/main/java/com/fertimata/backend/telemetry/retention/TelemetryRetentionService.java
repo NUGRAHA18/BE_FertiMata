@@ -6,7 +6,7 @@ import java.time.Instant;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Hapus telemetri lama per batch; tiap batch transaksi sendiri agar ingest tidak ikut tertahan. */
+/** Tiap batch transaksi sendiri supaya ingest tidak tertahan. */
 @Service
 public class TelemetryRetentionService {
 

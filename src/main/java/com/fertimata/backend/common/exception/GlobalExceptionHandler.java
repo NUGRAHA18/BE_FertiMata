@@ -22,13 +22,12 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-/** Maps every web-layer exception to {@link ApiError}: never a stack trace or internal message; details are logged. */
+/** Mengubah semua exception web menjadi {@link ApiError}. Detail internal hanya masuk log, tidak ke klien. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    /** All deliberate, documented domain failures. */
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiError> handleApiException(ApiException ex, HttpServletRequest request) {
         HttpStatus status = ex.errorCode().status();
@@ -40,7 +39,7 @@ public class GlobalExceptionHandler {
         return build(status, ex.errorCode().name(), ex.getMessage(), request, ex.details());
     }
 
-    /** Bean-validation failures on request bodies. */
+    /** Validasi body permintaan. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleBodyValidation(
             MethodArgumentNotValidException ex, HttpServletRequest request) {
@@ -54,7 +53,7 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_ERROR.name(), "Invalid request", request, details);
     }
 
-    /** Constraint failures on path variables, request params and other handler method arguments. */
+    /** Validasi path variable dan parameter. */
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<ApiError> handleParameterValidation(
             HandlerMethodValidationException ex, HttpServletRequest request) {
@@ -66,7 +65,7 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_ERROR.name(), "Invalid request", request, details);
     }
 
-    /** Same as above for controllers annotated {@code @Validated}, whose AOP proxy throws this instead. */
+    /** Seperti di atas, untuk controller {@code @Validated} yang proxy-nya melempar exception ini. */
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ApiError> handleConstraintViolation(
             ConstraintViolationException ex, HttpServletRequest request) {

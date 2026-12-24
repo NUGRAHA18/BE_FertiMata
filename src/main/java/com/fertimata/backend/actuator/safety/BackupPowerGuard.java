@@ -8,8 +8,8 @@ import java.util.Map;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/** Refuses configured types on backup power: Rev A dosing flow is calibrated at 27.2 V float and drops on battery;
- * the trolley stops to save energy. The edge enforces this too; this guard makes the refusal visible. */
+/** Menolak tipe tertentu saat daya cadangan: debit dosing Rev A dikalibrasi pada 27,2 V dan turun saat baterai;
+ * trolley berhenti untuk hemat daya. Edge juga menegakkannya; di sini supaya penolakannya terlihat. */
 @Component
 @Order(30)
 public class BackupPowerGuard implements CommandGuard {

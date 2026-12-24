@@ -33,10 +33,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * DEVELOPMENT ONLY endpoints; {@code @Profile("dev")} so they cannot exist in other profiles, and still authenticated.
- * Injected messages take the same path as real device messages.
- */
+/** KHUSUS DEVELOPMENT: {@code @Profile("dev")}, tetap wajib login. Pesan yang dimasukkan melewati jalur yang sama
+ * dengan pesan alat asli. */
 @RestController
 @RequestMapping("/api/dev")
 @Profile("dev")

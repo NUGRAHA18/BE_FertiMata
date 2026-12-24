@@ -34,10 +34,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/**
- * End-to-end against real PostgreSQL (tag {@code integration}, needs Docker: {@code ./mvnw test -Dgroups=integration}).
- * {@code ddl-auto=validate} proves the Flyway migrations and JPA entities agree.
- */
+/** Uji menyeluruh dengan PostgreSQL asli (butuh Docker: {@code ./mvnw test -Pintegration-tests}).
+ * {@code ddl-auto=validate} memastikan migrasi Flyway cocok dengan entity JPA. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -155,7 +153,7 @@ class FertiMataIntegrationTest {
                 .getResponse()
                 .getContentAsString());
 
-        // Through the service, not the dev-only endpoint: the same code path the MQTT handler calls.
+        // Lewat service, jalur yang sama dengan handler MQTT.
         TelemetryIngestResult ingest = telemetryIngestService.ingest(
                 "IT-DEVICE-1", Instant.now(), Map.of("temperature", new BigDecimal("28.4")), TelemetrySource.MQTT);
         assertThat(ingest.status()).isEqualTo(TelemetryStatus.ACCEPTED);
@@ -320,7 +318,7 @@ class FertiMataIntegrationTest {
         assertThat((BigDecimal) hour.get("value_min")).isEqualByComparingTo("10");
         assertThat((BigDecimal) hour.get("value_max")).isEqualByComparingTo("60");
 
-        // Seperti retensi: pembacaan mentah lebih tua dari sehari hilang.
+        // Seperti retensi: bacaan mentah lebih tua dari sehari hilang.
         jdbcTemplate.update(
                 "delete from sensor_reading where sensor_id = ? and recorded_at < ?",
                 sensorId,
@@ -343,11 +341,11 @@ class FertiMataIntegrationTest {
         assertThat(points.get(0).get("avg").decimalValue()).isEqualByComparingTo("30");
         assertThat(points.get(0).get("min").decimalValue()).isEqualByComparingTo("10");
         assertThat(points.get(0).get("max").decimalValue()).isEqualByComparingTo("60");
-        // Jam terakhir dari data mentah saja, tidak dihitung dua kali bersama ringkasannya.
+        // Jam terakhir hanya dari data mentah, tidak dihitung dua kali dengan ringkasannya.
         assertThat(points.get(1).get("count").asLong()).isEqualTo(1);
         assertThat(points.get(1).get("avg").decimalValue()).isEqualByComparingTo("30");
 
-        // Titik harian menggabungkan ringkasan dan data mentah dengan rata-rata berbobot jumlah sampel.
+        // Titik harian menggabungkan ringkasan dan data mentah, berbobot jumlah sampel.
         mockMvc.perform(get("/api/sensors/" + sensorId + "/history/aggregate")
                         .param("from", now.minus(Duration.ofDays(4)).toString())
                         .param("interval", "1d")

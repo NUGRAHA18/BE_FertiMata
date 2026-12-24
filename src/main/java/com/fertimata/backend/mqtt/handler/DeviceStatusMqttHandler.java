@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Device heartbeat and state. Any message, even empty, is proof of life, so heartbeats need no payload contract. */
+/** Heartbeat dan state device. Pesan apa pun, bahkan kosong, berarti device hidup. */
 @Component
 public class DeviceStatusMqttHandler implements MqttMessageHandler {
 
@@ -61,7 +61,7 @@ public class DeviceStatusMqttHandler implements MqttMessageHandler {
         }
     }
 
-    /** A status message may legitimately be empty, so a parse failure downgrades to a bare heartbeat. */
+    /** Pesan status boleh kosong, jadi gagal parse dianggap heartbeat biasa. */
     private DeviceStatusPayload parse(String deviceCode, String payload) {
         if (payload == null || payload.isBlank()) {
             return null;

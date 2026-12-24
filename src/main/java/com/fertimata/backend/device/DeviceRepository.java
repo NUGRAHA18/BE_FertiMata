@@ -17,6 +17,6 @@ public interface DeviceRepository extends JpaRepository<Device, Long> {
 
     List<Device> findByPowerSourceIsNotNull();
 
-    /** Devices that still claim to be online but have not been heard from since the cut-off. */
+    /** Device yang masih berstatus online tetapi tidak ada kabar sejak {@code cutoff}. */
     List<Device> findByStatusAndLastSeenAtBefore(DeviceStatus status, Instant cutoff);
 }

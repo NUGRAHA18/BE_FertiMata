@@ -7,7 +7,6 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.Map;
 
-/** Operator-supplied registration for a measurement channel. */
 @Schema(name = "SensorRegistrationRequest")
 public record SensorRegistrationRequest(
         @NotNull Long deviceId,

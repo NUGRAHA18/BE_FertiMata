@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-/** Riwayat teragregasi untuk grafik; nilai mentah tanpa kalibrasi. Titik tanpa pembacaan tidak dikirim (celah = alat mati). */
+/** Riwayat untuk grafik, tanpa kalibrasi. Titik tanpa bacaan tidak dikirim (celah = alat mati). */
 @Schema(name = "SensorHistorySeries")
 public record SensorHistorySeriesResponse(
         Long sensorId,

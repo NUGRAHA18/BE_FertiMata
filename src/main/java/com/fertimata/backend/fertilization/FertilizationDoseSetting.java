@@ -11,7 +11,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Takaran pupuk (keputusan 4 Nov 2026): AI bawaan, atau ml isian petani. Satu baris; belum ada = AI. */
+/** Sumber takaran pupuk (keputusan 4 Nov 2026). Satu baris; belum ada = AI. */
 @Entity
 @Table(name = "fertilization_dose_setting")
 @Getter
@@ -22,7 +22,7 @@ public class FertilizationDoseSetting extends AuditedEntity {
     public enum Mode {
         /** Lama pompa N/P/K dari fuzzy {@code run_fertilization}. */
         AI,
-        /** Mililiter isian petani, diubah ke detik dengan kalibrasi debit pompa. */
+        /** Isian petani (ml), diubah ke detik dengan kalibrasi debit pompa. */
         MANUAL
     }
 

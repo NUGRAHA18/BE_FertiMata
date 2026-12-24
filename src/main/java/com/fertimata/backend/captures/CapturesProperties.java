@@ -3,8 +3,8 @@ package com.fertimata.backend.captures;
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/** Trolley photos (decision D7) written by the edge to {@code <root>/YYYY-MM-DD/...png}, served read-only under
- * {@link #URL_PREFIX} with API auth; empty {@code directory} disables it; photos never change, so cacheable. */
+/** Foto trolley (keputusan D7) yang ditulis edge ke {@code <root>/YYYY-MM-DD/...png}, disajikan di {@link #URL_PREFIX}.
+ * {@code directory} kosong = mati. Foto tidak pernah berubah, jadi boleh di-cache. */
 @ConfigurationProperties(prefix = "app.captures")
 public record CapturesProperties(String directory, Duration cacheMaxAge) {
 

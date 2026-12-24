@@ -9,8 +9,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
-/** DEVELOPMENT ONLY: stands in for the broker when {@code app.mqtt.enabled} is false so the backend runs
- * without broker/hardware. Keeps recent messages in memory; nothing is delivered. */
+/** KHUSUS DEVELOPMENT: pengganti broker saat {@code app.mqtt.enabled} false. Pesan terakhir disimpan di memori,
+ * tidak dikirim ke mana pun. */
 @Component
 @ConditionalOnProperty(prefix = "app.mqtt", name = "enabled", havingValue = "false", matchIfMissing = true)
 public class LoopbackMqttPublisher implements MqttPublisher {
@@ -39,7 +39,7 @@ public class LoopbackMqttPublisher implements MqttPublisher {
         return "MOCK (in-memory loopback)";
     }
 
-    /** Most recent messages first. Used by the development endpoints. */
+    /** Pesan terbaru dulu; dipakai endpoint dev. */
     public synchronized List<PublishedMessage> recent() {
         return List.copyOf(history);
     }

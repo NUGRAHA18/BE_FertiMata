@@ -7,8 +7,8 @@ import java.util.Objects;
 import java.util.Optional;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/** Accepted commands and parameters per actuator type (hardware catalogue); unlisted types accept any command.
- * Command names compare case-insensitively; parameter names and text values exactly, as the edge reads them. */
+/** Perintah dan parameter yang diterima tiap tipe aktuator; tipe yang tidak tercantum menerima apa saja.
+ * Nama perintah tidak peka huruf besar; nama parameter dan nilai teks harus persis seperti yang dibaca edge. */
 @ConfigurationProperties(prefix = "app.actuator.commands")
 public record CommandVocabularyProperties(List<Vocabulary> vocabularies) {
 
@@ -18,12 +18,12 @@ public record CommandVocabularyProperties(List<Vocabulary> vocabularies) {
                 : vocabularies.stream().filter(Objects::nonNull).toList();
     }
 
-    /** No vocabulary at all: every command name is accepted. Used where nothing is bound. */
+    /** Tanpa kosakata: semua nama perintah diterima. */
     public static CommandVocabularyProperties open() {
         return new CommandVocabularyProperties(null);
     }
 
-    /** The vocabulary of an actuator type, if the catalogue restricts it. */
+    /** Kosakata satu tipe aktuator, bila dibatasi katalog. */
     public Optional<Vocabulary> forType(String type) {
         if (type == null) {
             return Optional.empty();
@@ -33,12 +33,12 @@ public record CommandVocabularyProperties(List<Vocabulary> vocabularies) {
                 .findFirst();
     }
 
-    /** Command names accepted by an actuator type, or null when the type is unrestricted. */
+    /** Nama perintah yang diterima satu tipe; null bila tidak dibatasi. */
     public List<String> commandsFor(String type) {
         return forType(type).map(Vocabulary::commands).orElse(null);
     }
 
-    /** Commands accepted by {@code types}, anything else is 400; parameters without a rule pass through. */
+    /** Perintah lain ditolak 400; parameter tanpa aturan diteruskan. */
     public record Vocabulary(List<String> types, List<String> commands, List<ParameterRule> parameters) {
 
         public Vocabulary {
@@ -59,8 +59,8 @@ public record CommandVocabularyProperties(List<Vocabulary> vocabularies) {
         }
     }
 
-    /** {@code kind}: INTEGER, NUMBER or TEXT; {@code required} defaults to true; {@code min}/{@code max} inclusive;
-     * empty {@code allowedValues} accepts any non-blank text. {@code name} is exactly what the edge reads. */
+    /** {@code kind}: INTEGER, NUMBER, atau TEXT; {@code required} bawaan true; {@code min}/{@code max} inklusif.
+     * {@code allowedValues} kosong = teks apa pun yang tidak kosong. {@code name} harus persis seperti di edge. */
     public record ParameterRule(
             String command,
             String name,

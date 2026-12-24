@@ -23,7 +23,7 @@ public interface ActuatorCommandRepository extends JpaRepository<ActuatorCommand
 
     long countByStatusAndRequestedAtAfter(CommandStatus status, Instant since);
 
-    /** Perintah yang benar-benar dijalankan perangkat, urut waktu eksekusi; dasar hitung volume pupuk. */
+    /** Perintah yang benar-benar dijalankan alat, urut waktu; dasar hitungan volume pupuk. */
     List<ActuatorCommand> findByActuatorIdAndStatusAndExecutedAtBetweenOrderByExecutedAtAsc(
             Long actuatorId, CommandStatus status, Instant from, Instant to);
 }

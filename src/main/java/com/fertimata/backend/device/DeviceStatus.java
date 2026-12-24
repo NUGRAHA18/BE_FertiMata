@@ -1,6 +1,6 @@
 package com.fertimata.backend.device;
 
-/** Device liveness; {@link #UNKNOWN} = registered but never seen, distinct from {@link #OFFLINE} (was alive, stopped). */
+/** {@link #UNKNOWN} = terdaftar tetapi belum pernah terlihat; {@link #OFFLINE} = pernah hidup lalu diam. */
 public enum DeviceStatus {
     ONLINE,
     OFFLINE,

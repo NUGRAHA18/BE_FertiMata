@@ -4,7 +4,7 @@ import com.fertimata.backend.telemetry.domain.TelemetryStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
-/** Ingestion outcome; rejected metrics are named so a misconfigured device is obvious. */
+/** Metrik yang ditolak disebut namanya supaya salah konfigurasi alat mudah terlihat. */
 @Schema(name = "TelemetryIngestResult")
 public record TelemetryIngestResult(
         Long telemetryMessageId,

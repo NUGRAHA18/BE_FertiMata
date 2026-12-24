@@ -1,16 +1,16 @@
 package com.fertimata.backend.actuator.domain;
 
-/** Command lifecycle. SENT only means the broker got it; only a device ACK moves it to {@link #EXECUTED}. */
+/** Tahap perintah. SENT hanya berarti diterima broker; {@link #EXECUTED} butuh ACK alat. */
 public enum CommandStatus {
-    /** Persisted, not yet handed to the broker. */
+    /** Tersimpan, belum dikirim ke broker. */
     PENDING,
-    /** Published to the broker; awaiting device acknowledgement. */
+    /** Sudah dikirim ke broker, menunggu ACK alat. */
     SENT,
-    /** The device confirmed it carried the command out. */
+    /** Alat memastikan perintah dijalankan. */
     EXECUTED,
-    /** Publishing failed, or the device reported a failure. */
+    /** Pengiriman gagal atau alat melaporkan kegagalan. */
     FAILED,
-    /** Withdrawn before it was executed. */
+    /** Dibatalkan sebelum dijalankan. */
     CANCELLED;
 
     public boolean isTerminal() {

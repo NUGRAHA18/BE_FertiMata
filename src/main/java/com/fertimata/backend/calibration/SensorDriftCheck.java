@@ -15,7 +15,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Uji drift mingguan: probe direndam larutan standar dan simpangannya dicatat (Protokol-Data.md §7 langkah 5). */
+/** Uji drift: probe direndam larutan standar dan simpangannya dicatat (Protokol-Data.md §7 langkah 5). */
 @Entity
 @Table(name = "sensor_drift_check")
 @Getter

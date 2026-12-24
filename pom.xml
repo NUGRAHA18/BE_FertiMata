@@ -70,7 +70,7 @@
             <artifactId>spring-boot-starter-websocket</artifactId>
         </dependency>
 
-        <!-- MQTT (abstracted behind com.fertimata.backend.mqtt.MqttPublisher) -->
+        <!-- MQTT (di balik com.fertimata.backend.mqtt.MqttPublisher) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-integration</artifactId>
@@ -98,7 +98,7 @@
             <version>${springdoc.version}</version>
         </dependency>
 
-        <!-- Boilerplate reduction (used sparingly: entities, loggers, constructors) -->
+        <!-- Pengurang boilerplate (secukupnya: entity, logger, konstruktor) -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
@@ -111,7 +111,7 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- Spring Boot 4 ships the MockMvc test slice in its own module. -->
+        <!-- Di Spring Boot 4, slice test MockMvc ada di modul terpisah. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
@@ -145,11 +145,9 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <!-- `mvnw spring-boot:run` is only ever used on a developer machine, so it runs the dev
-                         profile (simulator, loopback MQTT, /api/dev). SPRING_PROFILES_ACTIVE in .env does NOT
-                         activate a profile: Spring only maps that variable name from the OS environment, not
-                         from an imported properties file. The packaged jar / Docker image is unaffected and
-                         keeps taking the profile from the real environment. -->
+                    <!-- `mvnw spring-boot:run` hanya dipakai di laptop developer, jadi selalu profil dev.
+                         SPRING_PROFILES_ACTIVE di .env TIDAK mengaktifkan profil: Spring hanya membacanya dari
+                         environment OS. Jar dan image Docker tetap mengambil profil dari environment. -->
                     <profiles>
                         <profile>dev</profile>
                     </profiles>
@@ -179,8 +177,8 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <!-- Tests tagged "integration" need Docker, so the default build skips them.
-                         Run them with: ./mvnw test -Pintegration-tests -->
+                    <!-- Test bertag "integration" butuh Docker, jadi dilewati secara bawaan.
+                         Jalankan dengan: ./mvnw test -Pintegration-tests -->
                     <excludedGroups>integration</excludedGroups>
                 </configuration>
             </plugin>
@@ -188,11 +186,8 @@
     </build>
 
     <profiles>
-        <!--
-            Runs the Docker-backed integration tests instead of the unit tests:
-                ./mvnw test -Pintegration-tests
-            Requires a running Docker daemon; Testcontainers starts PostgreSQL itself.
-        -->
+        <!-- Hanya menjalankan test integrasi; butuh Docker (Testcontainers menyalakan PostgreSQL sendiri):
+             ./mvnw test -Pintegration-tests -->
         <profile>
             <id>integration-tests</id>
             <build>

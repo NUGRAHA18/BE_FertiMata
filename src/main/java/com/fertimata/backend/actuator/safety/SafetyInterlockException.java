@@ -4,7 +4,7 @@ import com.fertimata.backend.common.exception.ApiException;
 import com.fertimata.backend.common.exception.ErrorCode;
 import java.util.Map;
 
-/** Well-formed command refused by an interlock (HTTP 409); nothing is recorded or published for it. */
+/** Perintah valid yang ditolak interlock (HTTP 409); tidak dicatat dan tidak dikirim. */
 public class SafetyInterlockException extends ApiException {
 
     public SafetyInterlockException(String message, Map<String, Object> details) {

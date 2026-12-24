@@ -5,10 +5,9 @@ import java.time.ZoneId;
 import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/**
- * {@code zone}: zona "hari ini" untuk HST (WIB). {@code defaultPhases}: template fase siklus baru (Arsitektur-Sistem.md §12);
- * batas HST placeholder sampai ditetapkan tim agronomi, bisa diubah operator.
- */
+/** {@code zone}: zona waktu "hari ini" untuk HST (WIB). {@code defaultPhases}: fase
+ * siklus baru (Arsitektur-Sistem.md §12);
+ * batas HST-nya sementara sampai ditetapkan tim agronomi. */
 @ConfigurationProperties(prefix = "app.cultivation")
 public record CultivationProperties(ZoneId zone, List<PhaseTemplate> defaultPhases) {
 

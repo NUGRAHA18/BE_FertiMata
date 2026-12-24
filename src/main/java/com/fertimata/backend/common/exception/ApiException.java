@@ -2,7 +2,7 @@ package com.fertimata.backend.common.exception;
 
 import java.util.Map;
 
-/** Base for documented API errors; mapped to HTTP in one place ({@link GlobalExceptionHandler}). */
+/** Dasar error API; diubah ke HTTP di {@link GlobalExceptionHandler}. */
 public class ApiException extends RuntimeException {
 
     private final ErrorCode errorCode;

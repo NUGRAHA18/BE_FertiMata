@@ -9,7 +9,7 @@ public interface PushSubscriptionRepository extends JpaRepository<PushSubscripti
 
     Optional<PushSubscription> findByEndpoint(String endpoint);
 
-    /** Penerima notifikasi: semua langganan milik akun yang masih aktif. */
+    /** Penerima notifikasi: langganan milik akun yang masih aktif. */
     @Query("select s from PushSubscription s join fetch s.user u where u.enabled = true")
     List<PushSubscription> findAllOfEnabledUsers();
 

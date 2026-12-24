@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** Operator registration; status and last-seen are observed by the backend, never client-supplied. */
+/** Status dan last-seen dicatat backend, tidak diterima dari klien. */
 @Schema(name = "DeviceRegistrationRequest")
 public record DeviceRegistrationRequest(
         @NotBlank

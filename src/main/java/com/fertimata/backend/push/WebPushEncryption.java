@@ -15,14 +15,14 @@ import javax.crypto.Mac;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
-/** Enkripsi payload Web Push RFC 8291 ({@code aes128gcm}, RFC 8188) dengan kriptografi JDK saja
- * (ECDH P-256, HKDF-SHA-256, AES-128-GCM); hanya browser pelanggan yang bisa membukanya. */
+/** Enkripsi payload Web Push RFC 8291 ({@code aes128gcm}, RFC 8188) memakai kriptografi JDK
+ * (ECDH P-256, HKDF-SHA-256, AES-128-GCM). */
 final class WebPushEncryption {
 
     /** Ukuran record; payload notifikasi selalu muat dalam satu record. */
     private static final int RECORD_SIZE = 4096;
 
-    /** Batas plaintext satu record: record - tag GCM (16) - delimiter padding (1). */
+    /** Batas plaintext: record - tag GCM (16) - delimiter (1). */
     static final int MAX_PLAINTEXT = 3993;
 
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -59,7 +59,7 @@ final class WebPushEncryption {
         byte[] cek = hkdf(salt, ikm, "Content-Encoding: aes128gcm\0".getBytes(StandardCharsets.US_ASCII), 16);
         byte[] nonce = hkdf(salt, ikm, "Content-Encoding: nonce\0".getBytes(StandardCharsets.US_ASCII), 12);
 
-        // Satu-satunya (dan terakhir) record: plaintext diikuti delimiter 0x02, tanpa padding tambahan.
+        // Satu-satunya record: plaintext diikuti delimiter 0x02, tanpa padding.
         byte[] padded = Arrays.copyOf(plaintext, plaintext.length + 1);
         padded[plaintext.length] = 0x02;
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
@@ -71,7 +71,7 @@ final class WebPushEncryption {
         return concat(header.array(), ciphertext);
     }
 
-    /** HKDF-SHA-256 untuk keluaran paling panjang 32 byte (cukup satu blok expand). */
+    /** HKDF-SHA-256 untuk keluaran sampai 32 byte (satu blok expand). */
     static byte[] hkdf(byte[] salt, byte[] ikm, byte[] info, int length) throws GeneralSecurityException {
         byte[] prk = hmac(salt, ikm);
         byte[] okm = hmac(prk, concat(info, new byte[] {1}));

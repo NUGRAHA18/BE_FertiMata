@@ -8,7 +8,7 @@ import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
-/** SQL PostgreSQL ringkasan per jam dan grafik; native karena JPQL tak punya slot waktu/upsert, dan agregasi harus di DB. */
+/** SQL native PostgreSQL untuk ringkasan dan grafik, karena JPQL tidak punya slot waktu dan upsert. */
 @Component
 public class SensorHistoryQueries {
 
@@ -20,10 +20,9 @@ public class SensorHistoryQueries {
 
     public record BucketRow(Instant bucketStart, long count, BigDecimal min, BigDecimal avg, BigDecimal max) {}
 
-    /**
-     * Menghitung ulang jam yang menerima pembacaan sejak {@code receivedSince} (received_at: buffer edge membawa recorded_at
-     * lama); idempoten. Jam sebelum {@code notBefore} tidak disentuh agar ringkasan utuh tak ditimpa data terpotong retensi.
-     */
+    /** Menghitung ulang jam yang menerima bacaan sejak {@code receivedSince} (kiriman
+     * buffer edge membawa recorded_at lama);
+     * aman diulang. Jam sebelum {@code notBefore} dilewati karena data mentahnya sudah terpotong retensi. */
     public int rollUpReceivedSince(Instant receivedSince, Instant notBefore) {
         return jdbc.sql(
                         """
@@ -58,10 +57,8 @@ public class SensorHistoryQueries {
                 .update();
     }
 
-    /**
-     * Titik grafik satu sensor: sebelum {@code hourlyUntil} dari ringkasan, sisanya mentah; rata-rata dari jumlah/cacah.
-     * {@code offsetSeconds} = offset zona agar titik harian mulai 00:00 waktu kebun, bukan UTC.
-     */
+    /** Titik grafik satu sensor: sebelum {@code hourlyUntil} dari ringkasan, sisanya dari data mentah.
+     * {@code offsetSeconds} = offset zona, supaya titik harian mulai 00:00 waktu kebun. */
     public List<BucketRow> buckets(
             long sensorId, Instant from, Instant to, Instant hourlyUntil, long stepSeconds, long offsetSeconds) {
         Instant rawFrom = hourlyUntil.isAfter(from) ? hourlyUntil : from;

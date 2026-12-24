@@ -22,10 +22,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * DEVELOPMENT ONLY. Mengisi riwayat sensor satu musim: hari lama hanya di {@code sensor_reading_hourly}, beberapa hari
- * terakhir mentah tiap 5 menit. Tidak menimpa data yang ada; deterministik (seed tetap).
- */
+/** KHUSUS DEVELOPMENT. Mengisi riwayat sensor satu musim: hari lama sebagai ringkasan per jam, beberapa hari terakhir
+ * mentah tiap 5 menit. Tidak menimpa data yang ada; hasilnya selalu sama (seed tetap). */
 @Component
 @Profile("dev")
 public class DevSeasonSeeder {
@@ -57,7 +55,7 @@ public class DevSeasonSeeder {
     public Result seed(int days) {
         Instant now = Instant.now().truncatedTo(ChronoUnit.MINUTES);
         Instant start = now.minus(Duration.ofDays(days)).truncatedTo(ChronoUnit.HOURS);
-        // Data mentah hanya untuk rentang yang tidak akan langsung dihapus retensi berikutnya.
+        // Data mentah hanya untuk rentang yang tidak akan segera dihapus retensi.
         long rawDays = retention.enabled() ? Math.max(1, Math.min(6, retention.readingsMaxAge().toDays() - 1)) : 6;
         Instant rawStart = now.minus(Duration.ofDays(rawDays)).truncatedTo(ChronoUnit.HOURS);
 
@@ -70,7 +68,7 @@ public class DevSeasonSeeder {
             hourly += seedHourly(sensor, profile, start, rawStart, zone);
             raw += seedRaw(sensor, profile, start, rawStart, now, zone);
         }
-        // Jam di rentang mentah diringkas oleh query yang sama dengan job ringkasan.
+        // Jam di rentang mentah diringkas dengan query yang sama dengan job ringkasan.
         hourly += historyQueries.rollUpReceivedSince(rawStart, rawStart);
 
         log.info("[DEV] Sensor history seeded: {} sensor(s), {} hourly row(s), {} raw reading(s)", sensors.size(), hourly, raw);
@@ -92,7 +90,7 @@ public class DevSeasonSeeder {
                 .toList();
     }
 
-    /** Jam-jam lama langsung sebagai ringkasan; ON CONFLICT menjaga ringkasan yang sudah ada. */
+    /** Jam lama langsung sebagai ringkasan; ON CONFLICT menjaga ringkasan yang sudah ada. */
     private long seedHourly(SensorRow sensor, MetricPattern profile, Instant start, Instant rawStart, ZoneId zone) {
         Random random = new Random(sensor.metricKey().hashCode());
         List<Object[]> rows = new ArrayList<>();
@@ -125,7 +123,7 @@ public class DevSeasonSeeder {
         return sum(counts);
     }
 
-    /** Pembacaan mentah tiap 5 menit sampai pembacaan tertua yang sudah ada (mis. dari simulator). */
+    /** Bacaan mentah tiap 5 menit sampai bacaan tertua yang sudah ada. */
     private long seedRaw(SensorRow sensor, MetricPattern profile, Instant start, Instant rawStart, Instant now, ZoneId zone) {
         Timestamp earliest = jdbc.queryForObject(
                 "select min(recorded_at) from sensor_reading where sensor_id = ? and recorded_at >= ?",
@@ -162,7 +160,7 @@ public class DevSeasonSeeder {
         return sum(counts);
     }
 
-    /** Pola satu metrik: shape(hari sejak tanam, jam lokal), noise per sampel, setengah rentang per jam, nilai minimum. */
+    /** Pola satu metrik: shape(hari sejak tanam, jam lokal), noise, setengah rentang per jam, nilai minimum. */
     private record MetricPattern(DoubleBinaryOperator shape, double noise, double hourlySpread, double floor) {
 
         double value(Instant seasonStart, Instant at, ZoneId zone, Random random) {
@@ -181,7 +179,7 @@ public class DevSeasonSeeder {
         return hour < 6 || hour > 18 ? 0 : Math.sin(Math.PI * (hour - 6) / 12);
     }
 
-    /** EC larutan naik bertahap mengikuti fase, seperti resep nutrisi melon. */
+    /** EC larutan naik bertahap mengikuti fase. */
     private static double solutionEc(double day) {
         return day < 14 ? 1.2 : day < 30 ? 1.8 : day < 50 ? 2.4 : 2.2;
     }
