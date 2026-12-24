@@ -176,7 +176,7 @@ class FertilizationCoordinatorTest {
         verify(repository).save(run.capture());
         assertThat(run.getValue().getStatus()).isEqualTo(FertilizationRun.Status.SKIPPED);
         assertThat(run.getValue().getReasonCode()).isEqualTo("AI_INPUTS_NOT_READY");
-        // Hanya field form pupuk; field siram tidak relevan untuk pemupukan.
+        // Hanya field form pupuk; field siram tidak relevan.
         assertThat(run.getValue().getMessage()).isEqualTo("fertilization.ec (tank.ec): stale, 1820 s old");
         verify(aiClient, never()).fertilizationDose(any());
         ArgumentCaptor<NewAlert> alert = ArgumentCaptor.forClass(NewAlert.class);
@@ -214,7 +214,7 @@ class FertilizationCoordinatorTest {
         assertThat(run.getPhosphorusSeconds()).isZero();
         assertThat(run.getPotassiumSeconds()).isEqualTo(150);
         assertThat(run.getReasonCode()).isEqualTo("AI_CAPPED");
-        // 160 s dosing + 2x5 s gap + 3x5 s check slack + 120 s mixing.
+        // 160 s dosing + 2x5 s jeda + 3x5 s selisih pemeriksaan + 120 s aduk.
         assertThat(run.getStirrerSeconds()).isEqualTo(305);
         assertThat(sent).containsExactly("STIRRER ON 305", "DOSING-N ON 10");
         assertThat(run.getStep()).isEqualTo(FertilizationRun.Step.PHOSPHORUS);
@@ -323,7 +323,7 @@ class FertilizationCoordinatorTest {
         verify(commandService, never()).issueSystemCommand(eq(2L), any());
     }
 
-    /** Due today, manual dose; EC/pH fresh or stale, soil NPK always stale (not needed for a manual dose). */
+    /** Jatuh tempo hari ini, takaran manual; EC/pH segar atau basi, NPK tanah selalu basi (tidak dibutuhkan). */
     private void dueManual(boolean tankFresh) throws AiServiceException {
         when(doses.mode()).thenReturn(FertilizationDoseSetting.Mode.MANUAL);
         when(aiClient.fertilizationIntervals()).thenReturn(List.of(new AiServiceClient.FertilizationInterval(3, 7)));

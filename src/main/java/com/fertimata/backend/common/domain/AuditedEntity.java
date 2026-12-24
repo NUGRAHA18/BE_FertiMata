@@ -6,7 +6,7 @@ import java.time.Instant;
 import lombok.Getter;
 import org.springframework.data.annotation.LastModifiedDate;
 
-/** Base class for mutable entities that additionally track their last modification time. */
+/** Untuk entity yang bisa berubah: menambah waktu perubahan terakhir. */
 @MappedSuperclass
 @Getter
 public abstract class AuditedEntity extends BaseEntity {

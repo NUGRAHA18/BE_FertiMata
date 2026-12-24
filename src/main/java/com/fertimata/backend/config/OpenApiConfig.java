@@ -23,8 +23,8 @@ import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Metadata OpenAPI dan skema bearer-token. Jalur non-controller (foto patroli, health) ditulis manual agar
- * import Postman lengkap; WebSocket dijelaskan di deskripsi. */
+/** Metadata OpenAPI dan skema bearer token. Jalur di luar controller (foto patroli, health) ditulis manual
+ * supaya impor Postman lengkap. */
 @Configuration
 public class OpenApiConfig {
 
@@ -84,7 +84,7 @@ public class OpenApiConfig {
         return GroupedOpenApi.builder().group("semua").displayName("Semua endpoint").pathsToMatch("/**").build();
     }
 
-    /** Foto patroli kamera, disajikan read-only dari folder edge (CAPTURES_DIR). */
+    /** Foto patroli (hanya baca) dari folder edge (CAPTURES_DIR). */
     private static PathItem capturesPath() {
         return new PathItem().get(new Operation()
                 .tags(List.of("Captures"))
@@ -105,7 +105,7 @@ public class OpenApiConfig {
                         .addApiResponse("404", new ApiResponse().description("No such photo"))));
     }
 
-    /** Health check untuk Docker/Caddy dan pemantauan; tanpa login. */
+    /** Health check untuk Docker/Caddy; tanpa login. */
     private static PathItem healthPath() {
         return new PathItem().get(new Operation()
                 .tags(List.of("Health"))

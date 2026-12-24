@@ -12,7 +12,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Fase pertumbuhan dengan target EC dan N:P:K untuk fuzzy dosing (Arsitektur-Sistem.md §12); backend tidak menilainya. */
+/** Fase tumbuh dengan target EC dan N:P:K untuk fuzzy dosing (Arsitektur-Sistem.md §12); backend tidak menilainya. */
 @Entity
 @Table(name = "growth_phase")
 @Getter
@@ -33,7 +33,7 @@ public class GrowthPhase extends AuditedEntity {
     @Column(name = "start_hst", nullable = false)
     private int startHst;
 
-    /** Inklusif. Null berarti berlaku sampai siklus berakhir. */
+    /** Inklusif; null = sampai siklus berakhir. */
     @Column(name = "end_hst")
     private Integer endHst;
 

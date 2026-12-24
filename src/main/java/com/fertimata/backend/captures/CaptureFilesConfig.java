@@ -9,8 +9,8 @@ import org.springframework.http.CacheControl;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/** Serves the capture folder read-only at {@code /captures/**}; Spring's resource resolver blocks path escapes.
- * Requires the bearer token like the API, so the frontend fetches images instead of plain {@code <img src>}. */
+/** Menyajikan folder foto (hanya baca) di {@code /captures/**}; Spring mencegah akses ke luar folder.
+ * Wajib token seperti API, jadi frontend memakai fetch, bukan {@code <img src>} biasa. */
 @Configuration
 public class CaptureFilesConfig implements WebMvcConfigurer {
 
@@ -30,10 +30,10 @@ public class CaptureFilesConfig implements WebMvcConfigurer {
         }
         Path root = Path.of(properties.directory()).toAbsolutePath().normalize();
         if (!Files.isDirectory(root)) {
-            // Not fatal: on a fresh Jetson the edge agent creates the folder on its first patrol.
+            // Tidak fatal: di Jetson baru, edge membuat folder ini saat patroli pertama.
             log.warn("Capture directory {} does not exist yet; /captures will answer 404 until it does", root);
         }
-        // Path.toUri only ends in "/" for a folder that exists; without it the location is a file.
+        // Path.toUri hanya berakhiran "/" bila foldernya ada; tanpa itu dianggap file.
         String location = root.toUri().toString();
         registry.addResourceHandler(CapturesProperties.URL_PREFIX + "/**")
                 .addResourceLocations(location.endsWith("/") ? location : location + "/")

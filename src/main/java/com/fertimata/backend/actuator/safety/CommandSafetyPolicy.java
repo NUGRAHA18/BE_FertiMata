@@ -8,13 +8,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/** Runs every {@link CommandGuard} and stamps wire expiry; the command service depends only on this class. */
+/** Menjalankan semua {@link CommandGuard} dan mengisi waktu kedaluwarsa perintah. */
 @Component
 public class CommandSafetyPolicy {
 
     private static final Logger log = LoggerFactory.getLogger(CommandSafetyPolicy.class);
 
-    /** What an unquoted YAML ON/OFF becomes after binding. */
+    /** Hasil binding ON/OFF YAML yang tidak dikutip. */
     private static final List<String> PARSED_BOOLEANS = List.of("TRUE", "FALSE");
 
     private final ActuatorSafetyProperties properties;
@@ -45,13 +45,13 @@ public class CommandSafetyPolicy {
                         .toList());
     }
 
-    /** Throws when any guard refuses; applies to operator, automation and system commands alike. */
+    /** Melempar bila ada guard yang menolak; berlaku untuk perintah operator, otomatis, dan sistem. */
     public void check(Actuator actuator, String command, Map<String, Object> parameters) {
         CommandContext context = new CommandContext(actuator, command, parameters, properties.isActivating(command));
         guards.forEach(guard -> guard.check(context));
     }
 
-    /** Adds {@code expiresAt} when a command TTL is configured. */
+    /** Mengisi {@code expiresAt} bila TTL perintah diatur. */
     public OutboundCommand withExpiry(OutboundCommand command) {
         if (properties.commandTtl() == null || command.issuedAt() == null) {
             return command;

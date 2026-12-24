@@ -1,9 +1,9 @@
-# DEVELOPMENT profile. Activate with SPRING_PROFILES_ACTIVE=dev.
+# Profil DEVELOPMENT. Aktifkan dengan SPRING_PROFILES_ACTIVE=dev.
 
 app:
   mode: DEVELOPMENT
   
-  # Kredensial cuma buat development. Bisa di-override pake BOOTSTRAP_OPERATOR_* di file .env.
+  # Kredensial khusus development. Bisa diganti lewat BOOTSTRAP_OPERATOR_* di .env.
   bootstrap:
     enabled: true
     operator-username: ${BOOTSTRAP_OPERATOR_USERNAME:operator}
@@ -15,22 +15,21 @@ app:
       secret: ${JWT_SECRET:dev-only-secret-key-change-me-in-every-real-environment}
 
   websocket:
-  # Biarin authentication-nya nyala biar frontend-nya pakai CONNECT header yang sama kayak nanti di production.
-  # WEBSOCKET_REQUIRE_AUTHENTICATION=false cuma boleh dipake kalau lagi debug transport-nya aja.
+  # Autentikasi tetap aktif supaya frontend memakai header CONNECT yang sama dengan produksi.
+  # Matikan hanya saat debug transport.
     require-authentication: ${WEBSOCKET_REQUIRE_AUTHENTICATION:true}
 
   mqtt:
-  # Kalau false, bakalan pakai in-memory loopback transport, bukan koneksi ke broker.
-  # Set MQTT_ENABLED=true kalau mau test pakai container Mosquitto dari docker-compose.
+  # false = loopback di memori, tanpa broker. Isi true untuk uji dengan Mosquitto dari docker-compose.
     enabled: ${MQTT_ENABLED:false}
 
   actuator:
     safety:
-    # Keliatan di /api/dev/outbox biar developer edge-agent-nya bisa lihat field yang harus mereka hormati.
+    # Terlihat di /api/dev/outbox sebagai contoh field yang harus dipatuhi edge agent.
       command-ttl: ${ACTUATOR_COMMAND_TTL:60s}
 
   telemetry:
-    # Data simulasi tidak berharga: buang cepat supaya database dev tidak membengkak.
+    # Data simulasi dibuang cepat supaya database dev tidak membengkak.
     retention:
       readings-max-age: ${TELEMETRY_READINGS_MAX_AGE:7d}
       raw-messages-max-age: ${TELEMETRY_RAW_MESSAGES_MAX_AGE:1d}
@@ -39,14 +38,13 @@ app:
   dev:
     simulator:
       enabled: ${DEV_SIMULATOR_ENABLED:true}
-      # 30 detik sudah cukup bikin dashboard "hidup". 10 detik x 5 device x ~45 metrik = ±390 ribu baris
-      # sensor_reading per hari - itu yang bikin database dev meledak.
+      # Interval 10 detik menghasilkan ±390 ribu baris sensor_reading per hari; 30 detik sudah cukup.
       interval: ${DEV_SIMULATOR_INTERVAL:30s}
       
-      # Range PLACEHOLDER cuma buat rendering aja. Kode device sama key metric-nya ngikutin katalog.
+      # Rentang hanya CONTOH untuk tampilan. Kode device dan key metrik mengikuti katalog.
       devices:
         - code: JETSON-01
-        # Ganti jadi BATTERY lewat POST /api/dev/devices/JETSON-01/status buat nyoba jalur outage-nya.
+        # Untuk uji listrik padam, kirim BATTERY lewat POST /api/dev/devices/JETSON-01/status.
           power-source: MAINS
           metrics:
             - { key: trolley.station, min: 0, max: 0, scale: 0 }
@@ -79,7 +77,7 @@ app:
             - { key: tank.ec, min: 1.5, max: 2.0, scale: 2 }
             - { key: tank.ph, min: 5.8, max: 6.4, scale: 2 }
             - { key: tank.water_temperature, min: 25, max: 29, scale: 1 }
-            # 1 = air cukup. Set ke 0 untuk mencoba interlock FLOAT_LOW (pompa distribusi, dosing, aduk diblokir).
+            # 1 = air cukup. Isi 0 untuk mencoba interlock FLOAT_LOW.
             - { key: tank.float_low_ok, min: 1, max: 1, scale: 0 }
 
 logging:

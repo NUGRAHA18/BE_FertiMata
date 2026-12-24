@@ -10,7 +10,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 
-/** Reads the authenticated account from the security context; never trust a user id from the request body. */
+/** Akun yang login dari security context; jangan percaya id pengguna dari body permintaan. */
 @Component
 public class CurrentUserProvider {
 

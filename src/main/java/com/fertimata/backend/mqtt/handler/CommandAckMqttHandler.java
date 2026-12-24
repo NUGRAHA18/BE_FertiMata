@@ -9,7 +9,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/** Applies a device acknowledgement to the matching command record. */
 @Component
 public class CommandAckMqttHandler implements MqttMessageHandler {
 

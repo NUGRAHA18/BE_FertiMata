@@ -8,12 +8,7 @@ import com.fertimata.backend.user.Role;
 import com.fertimata.backend.user.User;
 import java.lang.reflect.Field;
 
-/**
- * Builders for the entities the unit tests need.
- *
- * <p>Identifiers are set reflectively because they are database-generated and the tests must not be
- * forced through a persistence context just to have an id.
- */
+/** Pembuat entity untuk unit test. Id diisi lewat reflection karena aslinya dibuat database. */
 public final class TestFixtures {
 
     private TestFixtures() {}
@@ -48,7 +43,7 @@ public final class TestFixtures {
         return user;
     }
 
-    /** Sets the inherited {@code id} field declared on BaseEntity. */
+    /** Mengisi field {@code id} warisan BaseEntity. */
     public static void setId(Object entity, Long id) {
         try {
             Class<?> type = entity.getClass();

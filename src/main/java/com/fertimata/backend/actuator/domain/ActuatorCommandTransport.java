@@ -1,16 +1,16 @@
 package com.fertimata.backend.actuator.domain;
 
-/** Outbound port owned by the domain, keeping the command service free of topics, payloads and broker
- * clients; replacing MQTT only needs a new implementation. */
+/** Port pengiriman perintah. Service tidak perlu tahu topik, payload, atau broker;
+ * mengganti MQTT cukup dengan implementasi baru. */
 public interface ActuatorCommandTransport {
 
-    /** Hands the command over; success means the broker accepted it, never that hardware acted.
-     * Throws {@code MessagePublishException} when delivery to the messaging infrastructure fails. */
+    /** Sukses berarti broker menerima, bukan alat sudah bergerak.
+     * Melempar {@code MessagePublishException} bila pengiriman gagal. */
     void send(OutboundCommand command);
 
-    /** Whether the transport currently believes it can deliver. */
+    /** True bila transport saat ini bisa mengirim. */
     boolean isAvailable();
 
-    /** Name of the active transport, surfaced on the dashboard. */
+    /** Nama transport aktif untuk dashboard. */
     String describe();
 }

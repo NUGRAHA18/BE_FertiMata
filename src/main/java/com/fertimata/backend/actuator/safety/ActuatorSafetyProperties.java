@@ -6,8 +6,8 @@ import java.util.Objects;
 import java.util.Locale;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/** Config-driven interlocks by actuator type and command name; no hardware specifics in Java, defaults inert.
- * Guards only refuse activating commands, never a stop; run time in seconds; null {@code commandTtl} = no expiry. */
+/** Interlock berbasis konfigurasi (tipe aktuator dan nama perintah); bawaannya tidak membatasi apa pun.
+ * Hanya perintah aktivasi yang ditolak, STOP tidak pernah. {@code commandTtl} null = tanpa kedaluwarsa. */
 @ConfigurationProperties(prefix = "app.actuator.safety")
 public record ActuatorSafetyProperties(
         List<String> activatingCommands,
@@ -40,7 +40,7 @@ public record ActuatorSafetyProperties(
                 : signalInterlocks.stream().filter(Objects::nonNull).toList();
     }
 
-    /** Settings with every guard inert; used where no configuration is bound, such as unit tests. */
+    /** Semua guard tidak aktif; dipakai bila tidak ada konfigurasi, mis. di unit test. */
     public static ActuatorSafetyProperties inert() {
         return new ActuatorSafetyProperties(null, null, null, null, null, null, false, null, null, null);
     }
@@ -71,7 +71,7 @@ public record ActuatorSafetyProperties(
                 .toList();
     }
 
-    /** {@code types} are refused while any of {@code whileActive} runs (one direction only). */
+    /** {@code types} ditolak selama salah satu {@code whileActive} berjalan (satu arah). */
     public record BlockedWhileActive(List<String> types, List<String> whileActive) {
 
         public BlockedWhileActive {
@@ -80,8 +80,8 @@ public record ActuatorSafetyProperties(
         }
     }
 
-    /** Refuses {@code blockedTypes} unless {@code device}/{@code metricKey} is in {@code okValues} (case-insensitive,
-     * 1.000 matches "1"); a missing reading or one older than {@code maxAge} (null = any age) counts as not OK. */
+    /** {@code blockedTypes} ditolak kecuali {@code device}/{@code metricKey} bernilai salah satu {@code okValues}
+     * (1.000 cocok dengan "1"). Bacaan hilang atau lebih tua dari {@code maxAge} (null = bebas) dianggap tidak OK. */
     public record SignalInterlock(
             String name,
             String device,

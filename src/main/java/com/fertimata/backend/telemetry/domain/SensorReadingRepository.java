@@ -18,7 +18,7 @@ public interface SensorReadingRepository extends JpaRepository<SensorReading, Lo
     Page<SensorReading> findBySensorIdAndRecordedAtBetweenOrderByRecordedAtDesc(
             Long sensorId, Instant from, Instant to, Pageable pageable);
 
-    /** Latest reading per enabled sensor in one query (dashboard stays one round-trip); disabled/unreviewed sensors hidden. */
+    /** Bacaan terbaru tiap sensor aktif dalam satu query, untuk dashboard. */
     @Query(
             """
             select r from SensorReading r
@@ -34,26 +34,26 @@ public interface SensorReadingRepository extends JpaRepository<SensorReading, Lo
 
     long countByReceivedAtAfter(Instant since);
 
-    /** Pembacaan kovariat kalibrasi: metrik lain dari pesan telemetri yang sama (device + recordedAt sama). */
+    /** Kovariat kalibrasi: metrik lain dari pesan yang sama (device + recordedAt). */
     List<SensorReading> findByDeviceIdAndMetricKeyInAndRecordedAtIn(
             Long deviceId, Collection<String> metricKeys, Collection<Instant> recordedAt);
 
-    /** Pembacaan pertama dan terakhir sebuah metrik dalam rentang; dipakai untuk selisih energi kumulatif. */
+    /** Bacaan pertama dalam rentang; bersama yang terakhir dipakai menghitung selisih energi kumulatif. */
     Optional<SensorReading> findFirstByMetricKeyAndRecordedAtBetweenOrderByRecordedAtAsc(
             String metricKey, Instant from, Instant to);
 
     Optional<SensorReading> findFirstByMetricKeyAndRecordedAtBetweenOrderByRecordedAtDesc(
             String metricKey, Instant from, Instant to);
 
-    /** Semua metrik dari satu pesan telemetri; dipakai sebagai kovariat sampel kalibrasi. */
+    /** Semua metrik dari satu pesan; kovariat sampel kalibrasi. */
     List<SensorReading> findByDeviceIdAndRecordedAt(Long deviceId, Instant recordedAt);
 
-    /** Pembacaan terdekat sebelum/pada suatu waktu; dipakai mengisi nilai sensor pada sampel lab. */
+    /** Bacaan terakhir pada/sebelum suatu waktu; mengisi nilai sensor di sampel lab. */
     Optional<SensorReading> findFirstBySensorIdAndRecordedAtLessThanEqualOrderByRecordedAtDesc(Long sensorId, Instant at);
 
     Optional<SensorReading> findFirstByMetricKeyAndRecordedAtLessThanEqualOrderByRecordedAtDesc(String metricKey, Instant at);
 
-    /** Menghapus ≤ {@code batchSize} pembacaan sebelum {@code cutoff}; sub-select ber-LIMIT agar DELETE besar tidak mengunci tabel. */
+    /** Menghapus ≤ {@code batchSize} bacaan sebelum {@code cutoff}; dibatasi LIMIT supaya tidak mengunci tabel. */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(
             value =

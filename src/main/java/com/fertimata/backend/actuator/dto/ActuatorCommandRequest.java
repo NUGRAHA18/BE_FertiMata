@@ -5,8 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.Map;
 
-/** Operator command: only name and parameters are client-supplied; who/when/outcome is observed by the backend.
- * Parameters are checked for shape and size, not meaning. TODO(hardware): per-command-type rules. */
+/** Klien hanya mengirim nama perintah dan parameter; pelaku, waktu, dan hasil dicatat backend.
+ * TODO(hardware): aturan parameter per jenis perintah; sekarang hanya bentuk dan ukuran yang dicek. */
 @Schema(
         name = "ActuatorCommandRequest",
         example = "{\"command\": \"ON\", \"parameters\": {\"durationSeconds\": 60}}")

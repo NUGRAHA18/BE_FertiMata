@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Stores device-concluded alerts: links them to the registered device/sensor/actuator, dedups repeats, pushes to console. */
+/** Menyimpan alert dari alat: dihubungkan ke device/sensor/aktuator, ulangan disaring, lalu dikirim ke PWA. */
 @Service
 public class DeviceAlertService {
 
@@ -43,10 +43,8 @@ public class DeviceAlertService {
         this.alertService = alertService;
     }
 
-    /**
-     * Records one device alert; a repeat is dropped while one of that type is unacknowledged (a shorted SSR must not alert
-     * every poll). INFO alerts are events and always recorded. {@code deviceCode} comes from the topic, not the payload.
-     */
+    /** Mencatat satu alert alat. Ulangan diabaikan selama alert setipe belum ditangani (SSR rusak tidak memicu alert
+     * tiap polling); INFO selalu dicatat. {@code deviceCode} dari topik, bukan payload. */
     @Transactional
     public void record(String deviceCode, DeviceAlertPayload payload) {
         if (payload == null) {
@@ -87,7 +85,7 @@ public class DeviceAlertService {
 
         NewAlert built = alert.build();
         if (built.severity() == AlertSeverity.INFO) {
-            // INFO reports a finished event, not a lasting condition: never swallowed by an older unread one.
+            // INFO melaporkan kejadian selesai, jadi tidak ditahan oleh alert lama yang belum dibaca.
             alertService.raise(built);
         } else {
             alertService.raiseOnceForDevice(built);

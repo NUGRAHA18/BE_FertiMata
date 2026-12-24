@@ -39,7 +39,7 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Loads the shipped catalog (it drives real pumps) exactly as Spring binds it and checks for mistakes that only show at startup. */
+/** Memuat katalog asli seperti Spring, untuk menemukan kesalahan yang baru terlihat saat startup. */
 class HardwareCatalogTest {
 
     private static Binder binder;
@@ -62,11 +62,9 @@ class HardwareCatalogTest {
                 .containsExactly("JETSON-01", "PZEM-01", "PANEL-01", "GREENHOUSE-01", "RIO-TANK-01");
         long sensors = catalog.devices().stream().mapToLong(d -> d.sensors().size()).sum();
         long actuators = catalog.devices().stream().mapToLong(d -> d.actuators().size()).sum();
-        // One soil sensor (7 values), SHT40 (2), light, and EC, pH, water temperature and float LOW at the tank.
-        // The dosing.* iteration values left with the dosing loop (V9).
+        // Sensor tanah (7 nilai), SHT40 (2), cahaya, serta EC, pH, suhu air, dan float LOW di tangki.
         assertThat(sensors).isEqualTo(4 + 6 + 10 + 4);
-        // Relay 20 R0-R3, relay 21 R0-R2, R4 and R5, plus the virtual patrol and goto (BE-1). The dosing loop
-        // belongs to the AI team's service, which drives the pumps through the command API (V9).
+        // Relay 20 R0-R3, relay 21 R0-R2, R4, R5, ditambah patroli dan pindah stasiun (virtual).
         assertThat(actuators).isEqualTo(9 + 2);
         assertThat(catalog.devices())
                 .flatExtracting(HardwareCatalogProperties.DeviceEntry::actuators)
@@ -88,7 +86,7 @@ class HardwareCatalogTest {
         assertThat(trolleyRun.maxRunSeconds()).isEqualTo(60);
         assertThat(catalog.devices().get(1).metadata()).containsEntry("modbusAddress", "30");
 
-        // Every type that must be timed carries its own ceiling, since Rev A has no mechanical timer.
+        // Tiap tipe yang wajib berdurasi punya batas sendiri, karena Rev A tidak punya timer mekanis.
         ActuatorSafetyProperties safety =
                 binder.bind("app.actuator.safety", ActuatorSafetyProperties.class).get();
         catalog.devices().stream()
@@ -96,7 +94,7 @@ class HardwareCatalogTest {
                 .filter(actuator -> safety.timedTypes().contains(actuator.type()))
                 .forEach(actuator -> assertThat(actuator.maxRunSeconds()).as(actuator.code()).isNotNull());
 
-        // A signal interlock pointing at a sensor the catalog never creates would block its pumps forever.
+        // Interlock yang menunjuk sensor di luar katalog akan memblokir pompanya selamanya.
         safety.signalInterlocks().forEach(signal -> assertThat(catalog.devices().stream()
                         .filter(device -> device.code().equals(signal.device()))
                         .flatMap(device -> device.sensors().stream())
@@ -132,12 +130,11 @@ class HardwareCatalogTest {
                 binder.bind("app.actuator.safety", ActuatorSafetyProperties.class).get();
         PowerProperties power = binder.bind("app.power", PowerProperties.class).get();
 
-        // Guards against YAML 1.1 reading an unquoted ON as the boolean true, which silently turned
-        // every interlock off during end-to-end verification.
+        // YAML 1.1 membaca ON tanpa kutip sebagai true, yang diam-diam mematikan semua interlock.
         assertThat(safety.activatingCommands()).containsExactly("ON", "START", "HOME", "GOTO_STATION");
         assertThat(safety.activeStates()).containsExactly("ON");
         assertThat(safety.isActivating("on")).isTrue();
-        // A stop is never an activating command, so no interlock can ever hold it back.
+        // Stop bukan perintah aktivasi, jadi tidak bisa ditahan interlock.
         assertThat(safety.isActivating("STOP")).isFalse();
         assertThat(safety.isActivating("OFF")).isFalse();
         assertThat(safety.timedTypes())
@@ -152,7 +149,7 @@ class HardwareCatalogTest {
                 List.of("TROLLEY_MOTOR", "TROLLEY_PATROL", "TROLLEY_POSITION"),
                 List.of("DOSING_PUMP", "TROLLEY_PATROL", "TROLLEY_POSITION"),
                 List.of("STIRRER", "TROLLEY_PATROL", "TROLLEY_POSITION"));
-        // Dosing and stirring run together by design, so no group may hold both.
+        // Dosing dan aduk memang berjalan bersamaan, jadi tidak boleh segrup.
         assertThat(safety.exclusiveTypeGroups())
                 .noneMatch(group -> group.contains("DOSING_PUMP") && group.contains("STIRRER"));
         assertThat(safety.blockedWhileActive()).singleElement().satisfies(rule -> {
@@ -185,7 +182,7 @@ class HardwareCatalogTest {
         catalog.devices().stream()
                 .flatMap(device -> device.actuators().stream())
                 .forEach(actuator -> assertThat(vocabulary.forType(actuator.type())).as(actuator.code()).isPresent());
-        // An activating command no vocabulary accepts would be dead configuration, or a typo in one list.
+        // Perintah aktivasi yang tidak ada di kosakata berarti konfigurasi mati atau salah ketik.
         safety.activatingCommands().forEach(command -> assertThat(vocabulary.vocabularies())
                 .as(command)
                 .anyMatch(entry -> entry.accepts(command)));
@@ -258,7 +255,7 @@ class HardwareCatalogTest {
         verify(devices, times(1)).save(any(Device.class));
         verify(actuators, times(1)).save(any(Actuator.class));
         verify(sensors, times(1)).save(any(Sensor.class));
-        // The existing pump was not touched, so its operator-set limit survives the restart.
+        // Pompa lama tidak disentuh, jadi batas dari operator tetap ada setelah restart.
         verify(actuators, never()).save(org.mockito.ArgumentMatchers.argThat(a -> "DIST-PUMP".equals(a.getCode())));
     }
 }

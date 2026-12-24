@@ -1,11 +1,11 @@
 package com.fertimata.backend.telemetry.domain;
 
-/** Where a telemetry message entered the backend. Kept for audit and for filtering out test data. */
+/** Asal pesan telemetri, untuk audit dan menyaring data uji. */
 public enum TelemetrySource {
-    /** Received from the message broker - the only source in production. */
+    /** Dari broker; satu-satunya sumber di produksi. */
     MQTT,
-    /** Injected through the development-only REST endpoint. */
+    /** Dari endpoint REST khusus development. */
     DEV_API,
-    /** Produced by the development telemetry simulator. */
+    /** Dari simulator development. */
     SIMULATOR
 }

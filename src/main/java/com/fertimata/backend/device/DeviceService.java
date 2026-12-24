@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Device registry and liveness: ONLINE when heard from, OFFLINE after the configured timeout. Observed, never assumed. */
+/** Daftar device dan statusnya: ONLINE bila ada kabar, OFFLINE setelah batas waktu. */
 @Service
 public class DeviceService {
 
@@ -111,7 +111,8 @@ public class DeviceService {
         return deviceRepository.findByDeviceCode(deviceCode);
     }
 
-    /** Resolves a message's device. Unknown code: placeholder when {@code app.device.auto-register}, else reported unknown. */
+    /** Mencari device pengirim pesan. Kode tak dikenal: dibuat placeholder bila {@code
+     * app.device.auto-register}, selain itu kosong. */
     @Transactional
     public Optional<Device> resolveForIngest(String deviceCode) {
         Optional<Device> existing = deviceRepository.findByDeviceCode(deviceCode);
@@ -129,7 +130,7 @@ public class DeviceService {
         return Optional.of(saved);
     }
 
-    /** Records contact on every inbound message, not just heartbeats, so a busy device does not flap offline. */
+    /** Dicatat untuk setiap pesan, bukan hanya heartbeat, supaya device yang sibuk tidak dianggap offline. */
     @Transactional
     public void recordContact(Device device, Instant seenAt, Map<String, Object> metadata) {
         DeviceStatus previous = device.getStatus();
@@ -152,7 +153,7 @@ public class DeviceService {
         }
     }
 
-    /** Records the reported power source; only a change raises an alert/event, repeats just refresh the timestamp. */
+    /** Mencatat sumber daya. Alert/event hanya saat berubah; ulangan hanya memperbarui waktu. */
     @Transactional
     public void reportPowerSource(Device device, String reportedSource, Instant reportedAt) {
         String source = PowerProperties.normalise(reportedSource);
@@ -189,7 +190,7 @@ public class DeviceService {
         }
     }
 
-    /** Whether any device reports a non-normal power source. Ignores liveness: an interlock must not relax on silence. */
+    /** Ada device dengan daya tidak normal? Status online diabaikan: interlock tidak boleh longgar karena device diam. */
     @Transactional(readOnly = true)
     public List<Device> devicesOnBackupPower() {
         return deviceRepository.findByPowerSourceIsNotNull().stream()
@@ -197,7 +198,8 @@ public class DeviceService {
                 .toList();
     }
 
-    /** Flips to OFFLINE with one alert per outage; reloads the row (caller's copy is detached) and rechecks staleness. */
+    /** Menandai OFFLINE dengan satu alert per gangguan. Baris dimuat ulang dan dicek
+     * lagi karena data pemanggil bisa usang. */
     @Transactional
     public void markOffline(Device stale) {
         Device device = deviceRepository.findById(stale.getId()).orElse(null);
@@ -226,7 +228,6 @@ public class DeviceService {
                 .build());
     }
 
-    /** Devices that have gone quiet for longer than the configured timeout. */
     @Transactional(readOnly = true)
     public List<Device> findStaleDevices(Instant now) {
         return deviceRepository.findByStatusAndLastSeenAtBefore(

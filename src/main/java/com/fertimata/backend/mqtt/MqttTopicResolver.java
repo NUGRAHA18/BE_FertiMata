@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
-/** Builds and parses topics from the configured templates; every topic string passes through here. */
+/** Membentuk dan mengurai topik dari template konfigurasi; semua topik lewat sini. */
 @Component
 public class MqttTopicResolver {
 
@@ -22,18 +22,18 @@ public class MqttTopicResolver {
         }
     }
 
-    /** Concrete topic for one device, for example {@code fertimata/JETSON-001/command}. */
+    /** Topik satu device, mis. {@code fertimata/JETSON-001/command}. */
     public String topicFor(TopicKind kind, String deviceCode) {
         String template = requireTemplate(kind);
         return template.replace(MqttProperties.DEVICE_PLACEHOLDER, deviceCode);
     }
 
-    /** Wildcard subscription covering every device for one kind of inbound message. */
+    /** Subscription wildcard untuk semua device pada satu jenis pesan. */
     public String subscriptionFor(TopicKind kind) {
         return requireTemplate(kind).replace(MqttProperties.DEVICE_PLACEHOLDER, "+");
     }
 
-    /** Subscriptions for every inbound kind that has a configured template. */
+    /** Subscription semua jenis pesan masuk yang punya template. */
     public List<String> inboundSubscriptions() {
         return templates.keySet().stream()
                 .filter(TopicKind::isInbound)
@@ -46,8 +46,8 @@ public class MqttTopicResolver {
         return templates.containsKey(kind);
     }
 
-    /** Resolves kind and device from a topic, matching the most specific template first so
-     * {@code .../command/ack} is not mistaken for {@code .../command}. */
+    /** Mengenali jenis dan device dari topik. Template paling spesifik dicek dulu supaya {@code .../command/ack}
+     * tidak dikira {@code .../command}. */
     public Optional<ResolvedTopic> parse(String topic) {
         if (topic == null || topic.isBlank()) {
             return Optional.empty();
@@ -89,6 +89,6 @@ public class MqttTopicResolver {
         return template;
     }
 
-    /** What an inbound topic turned out to be. */
+    /** Hasil pengenalan topik masuk. */
     public record ResolvedTopic(TopicKind kind, String deviceCode) {}
 }

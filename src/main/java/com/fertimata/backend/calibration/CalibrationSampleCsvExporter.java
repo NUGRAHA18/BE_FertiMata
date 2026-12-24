@@ -15,7 +15,7 @@ import java.util.TreeSet;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Sampel lab satu sensor sebagai CSV untuk Excel; waktu WIB, tiap kovariat jadi kolom sendiri. */
+/** Sampel lab satu sensor sebagai CSV; waktu WIB, satu kolom per kovariat. */
 @Component
 public class CalibrationSampleCsvExporter {
 

@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.Map;
 
-/** Format error tunggal semua endpoint: tanpa stack trace; {@code details} untuk error validasi per field. */
+/** Format error semua endpoint; {@code details} berisi error validasi per field. */
 
 @Schema(name = "ApiError", description = "Standard error response")
 @JsonInclude(JsonInclude.Include.NON_EMPTY)

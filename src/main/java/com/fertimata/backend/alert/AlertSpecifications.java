@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.data.jpa.domain.Specification;
 
-/** Menerjemahkan {@link AlertFilter} menjadi klausa WHERE; filter yang kosong tidak menambah apa pun. */
+/** Mengubah {@link AlertFilter} menjadi klausa WHERE. */
 final class AlertSpecifications {
 
     private AlertSpecifications() {}

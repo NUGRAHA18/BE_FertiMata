@@ -18,9 +18,8 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Menyusun input fuzzy AI dari bacaan terbaru; bacaan hilang atau lebih tua dari {@code app.ai.inputs.max-age} jadi
- * null dan form tidak siap (S9). Pemupukan otomatis backend tidak dosing bila form pupuk tidak siap
- * ({@code FertilizationCoordinator}); perintah manual tidak ditolak karena ini. */
+/** Menyusun input fuzzy AI dari bacaan terbaru. Bacaan hilang atau basi menjadi null dan form tidak siap (S9).
+ * Pemupukan otomatis berhenti bila form pupuk tidak siap; perintah manual tidak terpengaruh. */
 @Service
 public class AiInputsService {
 

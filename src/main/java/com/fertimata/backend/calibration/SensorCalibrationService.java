@@ -32,7 +32,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Kalibrasi lab, sampel berpasangan, uji drift (Protokol-Data.md §7). Menyimpan R², RMSE, MAE, Bland-Altman tanpa menilai. */
+/** Kalibrasi lab, sampel, dan uji drift (Protokol-Data.md §7). Statistik disimpan tanpa dinilai. */
 @Service
 public class SensorCalibrationService {
 
@@ -79,7 +79,7 @@ public class SensorCalibrationService {
         return all.stream().map(c -> toResponse(c, c == current)).toList();
     }
 
-    /** Model yang dihitung di luar dan dimasukkan langsung. */
+    /** Model yang dihitung di luar aplikasi. */
     @Transactional
     public SensorCalibrationResponse create(Long sensorId, SensorCalibrationRequest request, String username) {
         Sensor sensor = sensorService.require(sensorId);
@@ -95,7 +95,7 @@ public class SensorCalibrationService {
         calibration.setRSquared(request.rSquared());
         calibration.setRmse(request.rmse());
         calibration.setMae(request.mae());
-        // Statistik yang tidak dikirim dihitung dari sampel yang tersimpan, bila ada.
+        // Statistik yang tidak dikirim dihitung dari sampel tersimpan, bila ada.
         List<RegressionFitter.Point> points = points(sampleRepository.findBySensorIdOrderBySampledAtDesc(sensorId));
         if (!points.isEmpty()) {
             RegressionFitter.Fit stats = RegressionFitter.evaluate(model, points);
@@ -248,7 +248,7 @@ public class SensorCalibrationService {
                 driftCheckRepository.findBySensorIdOrderByCheckedAtDesc(sensorId, pageable), DriftCheckResponse::from);
     }
 
-    /** Membuang uji drift yang salah ketik; hasil uji lain dan kalibrasi tidak berubah. */
+    /** Membuang uji drift yang salah ketik; data lain tidak berubah. */
     @Transactional
     public void deleteDriftCheck(Long sensorId, Long checkId) {
         SensorDriftCheck check = driftCheckRepository
@@ -297,7 +297,7 @@ public class SensorCalibrationService {
 
     // ── Pembantu ──────────────────────────────────────────────────────────────
 
-    /** Pembacaan numerik terakhir sensor pada/sebelum {@code at}, bila tidak lebih tua dari batas. */
+    /** Bacaan numerik terakhir pada/sebelum {@code at}, bila belum terlalu tua. */
     private Optional<SensorReading> recentReading(Sensor sensor, Instant at) {
         return sensorReadingRepository
                 .findFirstBySensorIdAndRecordedAtLessThanEqualOrderByRecordedAtDesc(sensor.getId(), at)
@@ -305,7 +305,7 @@ public class SensorCalibrationService {
                 .filter(r -> !r.getRecordedAt().isBefore(at.minus(properties.readingMaxAge())));
     }
 
-    /** Metrik lain dari pesan telemetri yang sama; kandidat kovariat. */
+    /** Metrik lain dari pesan yang sama, calon kovariat. */
     private Map<String, BigDecimal> sameMessageValues(SensorReading reading) {
         Map<String, BigDecimal> values = new LinkedHashMap<>();
         for (SensorReading r : sensorReadingRepository.findByDeviceIdAndRecordedAt(
@@ -350,7 +350,7 @@ public class SensorCalibrationService {
         return username == null ? null : userRepository.findByUsername(username).orElse(null);
     }
 
-    /** Statistik untuk kolom NUMERIC(18, scale); nilai yang tidak muat disimpan kosong, bukan menggagalkan simpan. */
+    /** Statistik untuk kolom NUMERIC(18, scale); nilai yang tidak muat disimpan kosong. */
     static BigDecimal decimal(double value, int scale) {
         if (!Double.isFinite(value) || Math.abs(value) >= Math.pow(10, 18 - scale)) {
             return null;
@@ -358,7 +358,7 @@ public class SensorCalibrationService {
         return BigDecimal.valueOf(value).setScale(scale, RoundingMode.HALF_UP);
     }
 
-    /** Koefisien model wajib ada; yang tidak muat di kolom berarti sampelnya bermasalah. */
+    /** Koefisien wajib ada; bila tidak muat di kolom berarti sampelnya bermasalah. */
     private static BigDecimal coefficient(double value) {
         BigDecimal result = decimal(value, 8);
         if (result == null) {

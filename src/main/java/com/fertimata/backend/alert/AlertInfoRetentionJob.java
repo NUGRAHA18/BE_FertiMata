@@ -11,11 +11,8 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Peringatan INFO adalah kabar rutin ("patroli selesai", "perangkat pulih"), bukan masalah. Agar daftar "Belum ditangani"
- * tidak menumpuk puluhan/ratusan, INFO yang lebih tua dari {@code max-age} ditutup otomatis (tanpa pengguna). Riwayatnya
- * tetap ada (filter "Sudah ditangani"); WARNING dan CRITICAL tidak pernah ditutup otomatis.
- */
+/** Menutup otomatis alert INFO (kabar rutin) yang lebih tua dari {@code max-age} supaya daftar "Belum ditangani"
+ * tidak menumpuk. Riwayatnya tetap ada; WARNING dan CRITICAL tidak pernah ditutup otomatis. */
 @Component
 @ConditionalOnProperty(prefix = "app.alerts.info-retention", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class AlertInfoRetentionJob {

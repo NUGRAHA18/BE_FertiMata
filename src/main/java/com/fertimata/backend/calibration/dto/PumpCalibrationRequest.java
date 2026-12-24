@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-/** Kalibrasi debit pompa (Protokol §8): isi {@code trials} (dianjurkan) atau {@code flowMlPerSecond} + {@code trialCount}. */
+/** Isi {@code trials} (dianjurkan), atau {@code flowMlPerSecond} + {@code trialCount} (Protokol §8). */
 @Schema(name = "PumpCalibrationRequest")
 public record PumpCalibrationRequest(
         @Schema(description = "Defaults to now") Instant calibratedAt,

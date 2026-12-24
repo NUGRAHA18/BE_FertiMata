@@ -12,13 +12,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Menyimpan dan merawat langganan push. Setiap method satu transaksi pendek. */
+/** Menyimpan dan merawat langganan push; satu transaksi pendek per method. */
 @Service
 public class PushSubscriptionService {
 
     private static final Logger log = LoggerFactory.getLogger(PushSubscriptionService.class);
 
-    /** Data yang dibutuhkan untuk mengirim, dilepas dari entity supaya aman dipakai di thread lain. */
+    /** Data pengiriman, lepas dari entity supaya aman di thread lain. */
     public record Target(Long id, String endpoint, String p256dh, String auth) {}
 
     private final PushSubscriptionRepository repository;
@@ -32,8 +32,8 @@ public class PushSubscriptionService {
         this.client = client;
     }
 
-    /** Mendaftarkan browser untuk akun yang login; endpoint yang sama (HP bergantian) pindah ke akun terakhir
-     * dengan kunci terbaru. True bila langganan baru dibuat. */
+    /** Mendaftarkan browser untuk akun yang login. Endpoint yang sama (HP bergantian) pindah ke akun terakhir.
+     * True bila langganan baru dibuat. */
     @Transactional
     public boolean subscribe(String username, PushSubscriptionRequest request, String userAgent) {
         if (!client.enabled()) {
@@ -68,7 +68,7 @@ public class PushSubscriptionService {
         return created;
     }
 
-    /** Menghapus langganan milik akun ini; endpoint milik akun lain atau yang tidak ada diabaikan. */
+    /** Menghapus langganan akun ini; endpoint milik akun lain diabaikan. */
     @Transactional
     public void unsubscribe(String username, String endpoint) {
         repository.findByEndpoint(endpoint.trim())

@@ -20,7 +20,7 @@ public interface PlantRepository extends JpaRepository<Plant, Long> {
 
     long countByActiveTrue();
 
-    /** Deteksi AI tetap disimpan saat tanamannya dihapus; FK-nya tidak ber-cascade, jadi dilepas dulu. */
+    /** Deteksi AI tetap disimpan saat tanaman dihapus; FK tidak ber-cascade, jadi dilepas dulu. */
     @Modifying(flushAutomatically = true)
     @Query("update AiDetection d set d.plant = null where d.plant.id = :plantId")
     int detachDetections(@Param("plantId") Long plantId);

@@ -3,7 +3,7 @@ package com.fertimata.backend.user;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
-/** Public view of an account. The password hash is never part of any response. */
+/** Hash sandi tidak pernah ikut di respons. */
 @Schema(name = "User", description = "Account")
 public record UserResponse(
         Long id,

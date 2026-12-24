@@ -12,7 +12,7 @@ import lombok.Getter;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-/** Identity plus a creation timestamp. Used by append-only entities (readings, alerts, detections). */
+/** Id dan waktu dibuat; dipakai langsung oleh entity yang hanya ditambah (bacaan, alert, deteksi). */
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
 @Getter

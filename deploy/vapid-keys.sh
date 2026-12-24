@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Membuat sepasang kunci VAPID untuk Web Push hanya dengan openssl (Node/npx tidak ada di Jetson).
-# Hasilnya sama formatnya dengan `npx web-push generate-vapid-keys`: base64url tanpa padding,
-# publik = titik P-256 tak terkompresi 65 byte, privat = 32 byte.
+# Membuat sepasang kunci VAPID untuk Web Push dengan openssl (Node tidak ada di Jetson).
+# Formatnya sama dengan `npx web-push generate-vapid-keys`: base64url tanpa padding, publik = titik P-256 65 byte,
+# privat = 32 byte.
 #
 #   bash vapid-keys.sh            # lalu salin dua baris hasilnya ke .env
 #
-# Buat SEKALI. Mengganti kunci memutus semua langganan notifikasi yang sudah ada.
+# Buat SEKALI. Mengganti kunci memutus semua langganan notifikasi yang ada.
 set -euo pipefail
 
 b64url() { base64 | tr -d '=\n' | tr '/+' '_-'; }

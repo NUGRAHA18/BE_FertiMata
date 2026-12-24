@@ -5,8 +5,8 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-/** Batas tunggu ACK alat (edge menjawab segera, patroli saat mulai, kontrak MQTT §4.3); lewat timeout → NO_RESPONSE.
- * Perintah macet lebih lama dari {@code alertWindow} ditutup tanpa peringatan agar tidak membanjiri. */
+/** Batas tunggu ACK alat (kontrak MQTT §4.3); lewat {@code timeout} menjadi NO_RESPONSE.
+ * Perintah yang lebih tua dari {@code alertWindow} ditutup tanpa alert supaya tidak membanjiri. */
 @Validated
 @ConfigurationProperties(prefix = "app.actuator.response")
 public record CommandResponseProperties(

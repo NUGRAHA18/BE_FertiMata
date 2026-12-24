@@ -13,8 +13,8 @@ import java.util.Optional;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/** Refuses types unless a signal is OK. Rev A: float LOW open = low water or broken wire, so distribution, dosing
- * and stirrer stay off; a missing/stale reading counts as not OK. The edge enforces this too. */
+/** Menolak tipe tertentu bila sinyal tidak OK. Rev A: float LOW terbuka = air rendah atau kabel putus, jadi pompa siram,
+ * dosing, dan aduk tetap mati. Bacaan hilang atau basi dianggap tidak OK. Edge juga menegakkannya. */
 @Component
 @Order(35)
 public class SignalInterlockGuard implements CommandGuard {

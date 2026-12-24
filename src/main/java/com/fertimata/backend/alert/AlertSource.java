@@ -1,12 +1,12 @@
 package com.fertimata.backend.alert;
 
-/** Which part of the system raised an alert. */
+/** Bagian sistem yang memunculkan alert. */
 public enum AlertSource {
-    /** Raised by the backend itself, for example device liveness monitoring. */
+    /** Backend sendiri, mis. pemantauan device. */
     SYSTEM,
-    /** Reported by an edge device. */
+    /** Dilaporkan edge. */
     DEVICE,
-    /** Raised by an automation rule. No rules exist yet; reserved for phase 2. */
+    /** Aturan otomatis. Belum ada; disiapkan untuk fase 2. */
     AUTOMATION,
     OPERATOR
 }

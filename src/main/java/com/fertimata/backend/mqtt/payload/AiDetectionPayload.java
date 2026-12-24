@@ -5,8 +5,9 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Map;
 
-/** Vision result. TODO(AI): contract not agreed; extra fields are kept in {@code metadata}. Rev A: {@code scores}
- * per label (N/P/K stress), {@code captureId} groups crops of one frame, {@code panDirection} TIMUR/BARAT. */
+/** Hasil vision. TODO(AI): kontrak belum disepakati; field tambahan masuk {@code
+ * metadata}. Rev A: {@code scores} per label,
+ * {@code captureId} mengelompokkan potongan satu foto, {@code panDirection} TIMUR/BARAT. */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record AiDetectionPayload(
         String deviceId,

@@ -6,10 +6,9 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-/**
- * Retensi telemetri: {@code readingsMaxAge} dari recorded_at, {@code rawMessagesMaxAge} (payload mentah, lebih pendek) dari
- * received_at. {@code batchSize} kecil agar tidak mengunci tabel di Jetson; {@code maxBatchesPerRun} pengaman per putaran.
- */
+/** {@code readingsMaxAge} dihitung dari recorded_at; {@code rawMessagesMaxAge} dari received_at. {@code batchSize}
+ * kecil supaya
+ * tidak mengunci tabel di Jetson; {@code maxBatchesPerRun} membatasi satu putaran. */
 @Validated
 @ConfigurationProperties(prefix = "app.telemetry.retention")
 public record TelemetryRetentionProperties(

@@ -6,10 +6,8 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-/**
- * Penyiraman terjadwal. {@code enabled=false} menghentikan jadwal tanpa menghapusnya; jadwal terlewat lebih dari {@code grace}
- * dicatat MISSED. Lama siram selalu durasi jadwal isian petani (keputusan 4 Nov 2026).
- */
+/** {@code enabled=false} menghentikan siram terjadwal tanpa menghapus jadwalnya. Jadwal terlewat lebih dari
+ * {@code grace} dicatat MISSED. */
 @Validated
 @ConfigurationProperties(prefix = "app.irrigation")
 public record IrrigationProperties(

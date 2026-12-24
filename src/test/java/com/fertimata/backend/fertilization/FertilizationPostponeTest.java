@@ -35,7 +35,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Pageable;
 
-/** Pupuk ditunda saat AI menilai tidak perlu siram: pencatatan, hitungan hari berturut-turut, dan peringatan. */
+/** Pupuk ditunda saat AI menilai tidak perlu siram: pencatatan, hitungan hari, dan alert. */
 @ExtendWith(MockitoExtension.class)
 class FertilizationPostponeTest {
 

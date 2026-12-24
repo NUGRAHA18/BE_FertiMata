@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Map;
 
-/** Model dihitung di luar (mis. R/SPSS); statistik yang dikosongkan dihitung dari sampel lab bila ada. */
+/** Model dari luar (mis. R/SPSS); statistik kosong dihitung dari sampel lab bila ada. */
 @Schema(name = "SensorCalibrationRequest")
 public record SensorCalibrationRequest(
         @NotNull @Schema(example = "3.2") BigDecimal intercept,

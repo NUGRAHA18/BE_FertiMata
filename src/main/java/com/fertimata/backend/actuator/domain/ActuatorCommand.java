@@ -19,8 +19,8 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Audit record of one command attempt: who, when, person or rule, and whether it happened.
- * Rows are never deleted or overwritten; each request is its own row. */
+/** Catatan audit satu perintah: siapa, kapan, dan hasilnya. Satu baris per permintaan, tidak pernah
+ * dihapus atau ditimpa. */
 @Entity
 @Table(name = "actuator_command")
 @Getter
@@ -28,8 +28,7 @@ import org.hibernate.type.SqlTypes;
 @NoArgsConstructor
 public class ActuatorCommand extends AuditedEntity {
 
-    /** Correlation id on the wire, echoed in the device ACK to match it back. Not the DB id, which would
-     * leak internal identifiers to the broker and break if history is re-keyed. */
+    /** Correlation id yang dikembalikan alat di ACK. Bukan id database, supaya id internal tidak bocor ke broker. */
     @Column(name = "command_uid", nullable = false, unique = true, length = 36)
     private String commandUid = UUID.randomUUID().toString();
 
@@ -41,11 +40,11 @@ public class ActuatorCommand extends AuditedEntity {
     @JoinColumn(name = "device_id", nullable = false)
     private Device device;
 
-    /** TODO(hardware): free text until the command vocabulary is agreed with the Jetson team. */
+    /** TODO(hardware): teks bebas sampai kosakata perintah disepakati dengan tim Jetson. */
     @Column(name = "command_type", nullable = false, length = 64)
     private String commandType;
 
-    /** Command arguments as submitted, stored as opaque JSON so new hardware parameters need no new column. */
+    /** Parameter apa adanya sebagai JSON, supaya parameter baru tidak butuh kolom baru. */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private String parameters;
@@ -54,7 +53,7 @@ public class ActuatorCommand extends AuditedEntity {
     @Column(nullable = false, length = 16)
     private CommandSource source;
 
-    /** Null for AUTOMATION and SYSTEM commands. */
+    /** Null untuk perintah AUTOMATION dan SYSTEM. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "requested_by")
     private User requestedBy;
@@ -75,7 +74,7 @@ public class ActuatorCommand extends AuditedEntity {
     @Column(name = "error_message", length = 512)
     private String errorMessage;
 
-    /** Reason code a device put in front of its failure message; null when it gave none. */
+    /** Kode alasan dari awal pesan gagal alat; null bila tidak ada. */
     @Column(name = "failure_code", length = DeviceFailureReason.MAX_CODE_LENGTH)
     private String failureCode;
 
@@ -87,7 +86,7 @@ public class ActuatorCommand extends AuditedEntity {
     public void markExecuted(Instant at) {
         this.status = CommandStatus.EXECUTED;
         this.executedAt = at;
-        // ACK terlambat setelah batas waktu: hapus jejak "tidak menjawab".
+        // ACK terlambat setelah batas waktu: hapus catatan "tidak menjawab".
         this.errorMessage = null;
         this.failureCode = null;
     }
@@ -98,10 +97,10 @@ public class ActuatorCommand extends AuditedEntity {
         this.executedAt = at;
     }
 
-    /** Kode {@link #failureCode} untuk perintah yang tidak dijawab alat dalam batas waktu. */
+    /** Kode {@link #failureCode} bila alat tidak menjawab dalam batas waktu. */
     public static final String NO_RESPONSE = "NO_RESPONSE";
 
-    /** Alat tidak menjawab: bukan bukti gagal, hanya backend berhenti menunggu; ACK terlambat boleh menimpanya. */
+    /** Alat tidak menjawab. Belum tentu gagal, jadi ACK terlambat boleh menimpanya. */
     public void markNoResponse(String text, Instant at) {
         markFailed(text, at);
         this.failureCode = NO_RESPONSE;
@@ -111,7 +110,7 @@ public class ActuatorCommand extends AuditedEntity {
         return status == CommandStatus.FAILED && NO_RESPONSE.equals(failureCode);
     }
 
-    /** Records a failure the device reported, keeping its message whole and its code separately. */
+    /** Mencatat kegagalan laporan alat: pesan utuh dan kodenya terpisah. */
     public void markFailedByDevice(String errorMessage, Instant at) {
         DeviceFailureReason reason = DeviceFailureReason.parse(errorMessage);
         markFailed(errorMessage == null || errorMessage.isBlank() ? reason.text() : errorMessage.strip(), at);

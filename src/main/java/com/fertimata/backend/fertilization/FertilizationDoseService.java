@@ -19,10 +19,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Takaran pupuk hybrid (keputusan 4 Nov 2026): bawaan dari fuzzy AI; bila petani mengisi takaran sendiri (ml), backend
- * yang menentukan lama pompa = ml / debit kalibrasi terbaru. Jarak hari tetap dari jadwal dosing AI.
- */
+/** Takaran pupuk (keputusan 4 Nov 2026): bawaan dari fuzzy AI. Bila petani mengisi ml sendiri, lama pompa =
+ * ml / debit kalibrasi terbaru. Jarak hari tetap dari jadwal AI. */
 @Service
 public class FertilizationDoseService {
 
@@ -35,7 +33,7 @@ public class FertilizationDoseService {
         K
     }
 
-    /** Takaran manual yang sudah diubah ke detik (sebelum dibatasi {@code maxRunSeconds}). */
+    /** Takaran manual dalam detik, sebelum dibatasi {@code maxRunSeconds}. */
     public record ManualDose(
             BigDecimal nitrogenMl,
             BigDecimal phosphorusMl,
@@ -44,7 +42,7 @@ public class FertilizationDoseService {
             double phosphorusSeconds,
             double potassiumSeconds) {}
 
-    /** Takaran manual tidak bisa dipakai saat jalan (mis. kalibrasi pompa dihapus setelah disimpan). */
+    /** Takaran manual tidak bisa dipakai saat jalan (mis. kalibrasi pompa sudah dihapus). */
     public static class DoseUnavailableException extends Exception {
         private final String reasonCode;
 
@@ -93,7 +91,7 @@ public class FertilizationDoseService {
         }
         FertilizationDoseSetting setting = repository.findFirstByOrderByIdAsc().orElseGet(FertilizationDoseSetting::new);
         setting.setMode(request.mode());
-        // Mode AI tanpa angka: angka manual sebelumnya tetap disimpan.
+        // Mode AI tanpa angka: takaran manual sebelumnya tetap disimpan.
         if (request.mode() == FertilizationDoseSetting.Mode.MANUAL
                 || request.nitrogenMl() != null || request.phosphorusMl() != null || request.potassiumMl() != null) {
             setting.setNitrogenMl(request.nitrogenMl());
@@ -107,7 +105,7 @@ public class FertilizationDoseService {
         return toResponse(setting);
     }
 
-    /** Detik pompa untuk takaran manual tersimpan, memakai kalibrasi terbaru saat ini. */
+    /** Detik pompa untuk takaran manual tersimpan, memakai kalibrasi terbaru. */
     @Transactional(readOnly = true)
     public ManualDose manualDose(Actuator nitrogen, Actuator phosphorus, Actuator potassium) throws DoseUnavailableException {
         FertilizationDoseSetting setting = repository.findFirstByOrderByIdAsc()
@@ -126,7 +124,7 @@ public class FertilizationDoseService {
         }
         BigDecimal flow = flow(pump).orElseThrow(() -> new DoseUnavailableException(PUMP_NOT_CALIBRATED,
                 "Pump %s (%s) has no flow calibration; a manual dose in ml needs one".formatted(pump.getCode(), nutrient)));
-        // Takaran > 0 tetap menyalakan pompa paling tidak 1 detik.
+        // Takaran > 0 menyalakan pompa paling sedikit 1 detik.
         return Math.max(1.0, ml.doubleValue() / flow.doubleValue());
     }
 
@@ -203,7 +201,7 @@ public class FertilizationDoseService {
                 .filter(f -> f.signum() > 0);
     }
 
-    /** Paling banyak ml dalam satu jalan, dibulatkan ke bawah agar tidak melewati batas pompa. */
+    /** Batas ml satu kali jalan, dibulatkan ke bawah supaya tidak melewati batas pompa. */
     private static BigDecimal maxMl(Actuator pump, BigDecimal flow) {
         Integer max = pump.getMaxRunSeconds();
         return max == null ? null : flow.multiply(BigDecimal.valueOf(max)).setScale(0, RoundingMode.DOWN);

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonRawValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
-/** Read model for an alert. Related entities are exposed as ids plus their business code. */
+/** Entity terkait ditampilkan sebagai id dan kodenya. */
 @Schema(name = "Alert")
 public record AlertResponse(
         Long id,

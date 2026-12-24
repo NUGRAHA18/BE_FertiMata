@@ -13,8 +13,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Satu sesi perangkat; hanya hash token yang disimpan. Dirotasi tiap dipakai, jadi token bocor
- * hanya berguna sampai pemilik aslinya memakainya lagi. */
+/** Satu sesi perangkat; hanya hash token yang disimpan. Token diganti tiap dipakai, jadi token bocor hanya
+ * berguna sampai pemiliknya memakainya lagi. */
 @Entity
 @Table(name = "refresh_token")
 @Getter

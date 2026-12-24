@@ -19,10 +19,8 @@ import java.util.OptionalDouble;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
-/**
- * Menambah {@code calibratedValue}: model = kalibrasi terakhir dengan validFrom ≤ recordedAt, jadi riwayat lama memakai
- * model lamanya. Kovariat dari pesan telemetri yang sama: dulu dari daftar, lalu database untuk yang kurang.
- */
+/** Mengisi {@code calibratedValue} dengan kalibrasi yang berlaku pada recordedAt, jadi riwayat lama memakai model
+ * lamanya. Kovariat diambil dari pesan telemetri yang sama: dari daftar dulu, sisanya dari database. */
 @Component
 public class ReadingCalibrator {
 
@@ -65,7 +63,7 @@ public class ReadingCalibrator {
             return readings.stream().map(SensorReadingResponse::from).toList();
         }
 
-        // Identitas, bukan equals: BaseEntity menyamakan berdasarkan id, dan hashCode-nya konstan per kelas.
+        // IdentityHashMap karena BaseEntity menyamakan berdasarkan id dan hashCode-nya konstan per kelas.
         Map<SensorReading, CalibrationModel> models = new IdentityHashMap<>();
         Map<Long, CalibrationModel> parsed = new HashMap<>();
         for (SensorReading r : readings) {
@@ -95,7 +93,7 @@ public class ReadingCalibrator {
                 calibration.getIntercept().doubleValue(), calibration.getSlope().doubleValue(), coefficients);
     }
 
-    /** Daftar diurutkan validFrom menurun, jadi yang pertama yang tidak lebih baru dari {@code at}. */
+    /** Daftar urut validFrom menurun; ambil yang pertama tidak lebih baru dari {@code at}. */
     static SensorCalibration validAt(List<SensorCalibration> calibrations, Instant at) {
         if (calibrations == null) {
             return null;
@@ -116,7 +114,7 @@ public class ReadingCalibrator {
                 values.put(CovariateKey.of(r), r.getNumericValue().doubleValue());
             }
         }
-        // Yang belum ada di daftar: satu query per perangkat.
+        // Kovariat yang belum ada di daftar: satu query per device.
         Map<Long, Set<String>> missingKeys = new HashMap<>();
         Map<Long, Set<Instant>> missingTimes = new HashMap<>();
         models.forEach((r, model) -> {

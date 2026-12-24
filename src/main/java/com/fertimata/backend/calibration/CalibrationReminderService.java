@@ -17,10 +17,9 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Pengingat kalibrasi pompa bulanan (§8): INFO, sekali sampai ditangani, lalu diam selama {@code pump.reminder-snooze}.
- * Pengingat uji drift (§7) hanya untuk sensor di {@code drift-check.metric-keys}, yang bawaannya kosong.
- */
+/** Pengingat kalibrasi pompa bulanan (§8): INFO sekali sampai ditangani, lalu diam selama {@code
+ * pump.reminder-snooze}.
+ * Uji drift (§7) hanya untuk sensor di {@code drift-check.metric-keys}, bawaannya kosong. */
 @Service
 public class CalibrationReminderService {
 

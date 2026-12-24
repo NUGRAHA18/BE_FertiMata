@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Actuator registry and reported-state bookkeeping. */
+/** Daftar aktuator dan state yang dilaporkan alat. */
 @Service
 public class ActuatorService {
 
@@ -132,8 +132,8 @@ public class ActuatorService {
         return publishUpdated(actuator);
     }
 
-    /** Records a device-reported state. Unknown actuator codes are ignored, never auto-created:
-     * an unverified message must not add a control nobody provisioned. */
+    /** Mencatat state laporan alat. Kode tak dikenal diabaikan, tidak dibuat otomatis:
+     * pesan yang belum terverifikasi tidak boleh menambah kendali baru. */
     @Transactional
     public void reportState(Device device, String actuatorCode, String state, Instant reportedAt) {
         Optional<Actuator> actuator = actuatorRepository.findByDeviceIdAndCode(device.getId(), actuatorCode);
@@ -145,8 +145,7 @@ public class ActuatorService {
         boolean changed = !java.util.Objects.equals(state, target.getCurrentState());
         target.reportState(state, reportedAt);
 
-        // A repeated report is proof of life, not news: refresh the timestamp but do not wake up
-        // every connected dashboard for a state that did not change.
+        // Laporan berulang hanya memperbarui waktu; dashboard tidak perlu diberi tahu bila state tetap.
         if (changed) {
             log.info("Actuator {} on {} reported state {}", actuatorCode, device.getDeviceCode(), state);
             realtimeEventPublisher.publish(
@@ -166,7 +165,7 @@ public class ActuatorService {
         return actuatorRepository.count();
     }
 
-    /** Operator lain yang sedang membuka dashboard langsung melihat perubahan tanpa reload. */
+    /** Dashboard operator lain ikut berubah tanpa reload. */
     private ActuatorResponse publishUpdated(Actuator actuator) {
         ActuatorResponse response = toResponse(actuator);
         realtimeEventPublisher.publish(RealtimeEventType.ACTUATOR_UPDATED, response);

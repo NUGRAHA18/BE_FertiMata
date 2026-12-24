@@ -2,7 +2,7 @@ package com.fertimata.backend.common.exception;
 
 import java.util.Map;
 
-/** Thrown when an inbound telemetry payload is unusable. */
+/** Payload telemetri tidak bisa dipakai. */
 public class TelemetryValidationException extends ApiException {
 
     public TelemetryValidationException(String message) {

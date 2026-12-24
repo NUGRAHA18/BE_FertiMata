@@ -30,19 +30,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/**
- * Pemupukan otomatis mengikuti aturan main layanan AI (keputusan 2 Nov 2026):
- *
+/** Pemupukan otomatis mengikuti aturan layanan AI (keputusan 2 Nov 2026):
  * <ul>
  *   <li>jarak hari dari jadwal dosing AI; dosing pada sesi siram pertama yang jatuh tempo;
- *   <li>takaran N/P/K dari {@code run_fertilization}, atau ml isian petani bila takaran diatur sendiri
- *       ({@link FertilizationDoseService}, keputusan 4 Nov 2026); tidak dosing dengan data EC/pH hilang atau basi (S9);
- *   <li>pompa aduk menyala dulu, pompa N, P, K bergantian, aduk {@code mix-seconds}, lalu sesi siram itu jalan.
+ *   <li>takaran N/P/K dari AI atau ml isian petani ({@link FertilizationDoseService}); tidak dosing bila EC/pH hilang
+ *       atau basi (S9);
+ *   <li>aduk menyala dulu, pompa N, P, K bergantian, aduk {@code mix-seconds}, lalu siram.
  * </ul>
- *
- * <p>Semua perintah lewat jalur perintah biasa, jadi aturan keselamatan backend tetap berlaku. Langkah disimpan di
- * {@code fertilization_run}, bukan ditunggu dengan sleep, sehingga restart backend tidak mengulang dosing.
- */
+ * Semua perintah lewat jalur biasa, jadi aturan keselamatan tetap berlaku. Langkah disimpan di {@code fertilization_run}
+ * supaya restart backend tidak mengulang dosing. */
 @Component
 public class FertilizationCoordinator {
 
@@ -50,30 +46,30 @@ public class FertilizationCoordinator {
 
     static final String AI_UNAVAILABLE = "AI_UNAVAILABLE";
     static final String AI_INPUTS_NOT_READY = "AI_INPUTS_NOT_READY";
-    /** Tidak ada foto patroli segar; AI menolak tanpa foto, jadi tidak dipanggil. */
+    /** Tidak ada foto patroli segar, jadi AI tidak dipanggil. */
     static final String AI_NO_PHOTO = "AI_NO_PHOTO";
     static final String PUMP_UNAVAILABLE = "PUMP_UNAVAILABLE";
     static final String AI_NO_DOSE_NEEDED = "AI_NO_DOSE_NEEDED";
     static final String AI_CAPPED = "AI_CAPPED";
     static final String BACKEND_DOWN = "BACKEND_DOWN";
-    /** Mode takaran manual: EC/pH drum hilang atau basi (S9). */
+    /** Takaran manual: EC/pH drum hilang atau basi (S9). */
     static final String TANK_DATA_NOT_READY = "TANK_DATA_NOT_READY";
     /** Takaran manual melebihi batas pompa (mis. kalibrasi berubah setelah disimpan). */
     static final String DOSE_CAPPED = "DOSE_CAPPED";
-    /** Field form run_fertilization yang menjadi syarat S9 di mode manual. */
+    /** Field yang wajib segar di mode manual (S9). */
     private static final List<String> TANK_FIELDS = List.of("ec", "ph");
 
     /** Jawaban untuk sesi siram yang jatuh tempo. */
     public enum Decision {
-        /** Tidak ada pemupukan sekarang; siram seperti biasa. */
+        /** Tidak ada pemupukan; siram seperti biasa. */
         PROCEED,
-        /** Pemupukan dimulai; sesi siram ini dijalankan {@link FertilizationRunner} setelah aduk selesai. */
+        /** Pemupukan dimulai; siram dijalankan {@link FertilizationRunner} setelah aduk selesai. */
         DEFERRED,
-        /** Pemupukan lain sedang berjalan; pompa siram akan ditolak aturan keselamatan, jadi sesi ini dilewati. */
+        /** Pemupukan lain sedang berjalan; sesi ini dilewati karena pompa siram pasti ditolak. */
         BUSY
     }
 
-    /** Sesi siram yang ditunggu pemupukan; {@code missed} = backend mati terlalu lama, siram tidak dikejar. */
+    /** Sesi siram yang menunggu pemupukan; {@code missed} = backend mati terlalu lama, tidak dikejar. */
     public record Irrigate(Long scheduleId, LocalDate date, boolean missed) {}
 
     private record Pumps(Actuator nitrogen, Actuator phosphorus, Actuator potassium, Actuator stirrer) {}
@@ -109,7 +105,7 @@ public class FertilizationCoordinator {
         this.doses = doses;
     }
 
-    /** Dipanggil runner siram tepat sebelum menyalakan pompa siram untuk satu sesi yang jatuh tempo. */
+    /** Dipanggil runner siram tepat sebelum menyalakan pompa siram. */
     public Decision beforeIrrigation(Long scheduleId, LocalDate today, Instant now) {
         if (!properties.enabled() || !aiClient.configured()) {
             return Decision.PROCEED;
@@ -121,7 +117,7 @@ public class FertilizationCoordinator {
         try {
             row = FertilizationService.pick(aiClient.fertilizationIntervals());
         } catch (AiServiceException ex) {
-            // Jatuh tempo tidak bisa diketahui tanpa jadwal AI; dicatat sekali sehari.
+            // Tanpa jadwal AI, jatuh tempo tidak bisa diketahui; dicatat sekali sehari.
             notPoured(scheduleId, today, now, FertilizationRun.Status.FAILED, AI_UNAVAILABLE,
                     "Could not read the AI fertilization schedule: " + ex.getMessage(), null);
             return Decision.PROCEED;
@@ -179,12 +175,9 @@ public class FertilizationCoordinator {
         return start(scheduleId, today, now, interval, dose, null, pumps.get());
     }
 
-    /**
-     * Mode siram AI menilai hari ini tidak perlu siram: pupuk selalu ikut siram, jadi pupuk yang jatuh tempo ditunda.
-     * Tidak ada dosing dan AI pupuk tidak dipanggil; dicatat SKIPPED {@code POSTPONED_NO_WATER} sekali per hari.
-     * Jarak hari dihitung dari pemupukan terakhir, jadi sesi siram berikutnya otomatis mencoba lagi. Sesudah
-     * {@code postpone-alert-days} hari berturut-turut, peringatan INFO (tanpa memaksa apa pun).
-     */
+    /** AI menilai tidak perlu siram, jadi pupuk yang jatuh tempo ikut ditunda dan dicoba lagi di sesi berikutnya.
+     * AI pupuk tidak dipanggil; dicatat SKIPPED {@code POSTPONED_NO_WATER} sekali per hari. Setelah
+     * {@code postpone-alert-days} hari berturut-turut muncul alert INFO. */
     public void postponeForNoWater(Long scheduleId, LocalDate today, Instant now) {
         if (!properties.enabled() || !aiClient.configured() || repository.findFirstByStepIsNotNull().isPresent()) {
             return;
@@ -228,7 +221,7 @@ public class FertilizationCoordinator {
         }
     }
 
-    /** Hanya masalah form {@code run_fertilization}; field {@code irrigation.*} tidak dipakai pemupukan. */
+    /** Hanya masalah form pupuk; field {@code irrigation.*} tidak dipakai. */
     private static String fertilizationProblems(AiInputsResponse inputs) {
         List<String> problems = inputs.problems().stream()
                 .filter(problem -> problem.startsWith("fertilization."))
@@ -236,7 +229,7 @@ public class FertilizationCoordinator {
         return String.join("; ", problems.isEmpty() ? inputs.problems() : problems);
     }
 
-    /** Hanya masalah EC/pH; field AI lain (NPK tanah, HST) tidak dibutuhkan takaran manual. */
+    /** Hanya masalah EC/pH; field AI lain tidak dibutuhkan takaran manual. */
     private static String tankProblems(AiInputsResponse inputs, List<String> missing) {
         List<String> problems = inputs.problems().stream()
                 .filter(problem -> missing.stream().anyMatch(f -> problem.startsWith("fertilization." + f + " ")))
@@ -244,10 +237,7 @@ public class FertilizationCoordinator {
         return problems.isEmpty() ? "Missing " + String.join(", ", missing) : String.join("; ", problems);
     }
 
-    /**
-     * Mengerjakan langkah yang sudah waktunya. Mengembalikan sesi siram yang harus dijalankan (atau dicatat terlewat)
-     * bila pemupukan selesai.
-     */
+    /** Menjalankan langkah yang sudah waktunya. Mengembalikan sesi siram yang menunggu bila pemupukan selesai. */
     public Optional<Irrigate> advance(Instant now) {
         Optional<FertilizationRun> active = repository.findFirstByStepIsNotNull();
         if (active.isEmpty()) {
@@ -271,7 +261,7 @@ public class FertilizationCoordinator {
                 break;
             }
             if (gate.kind() == Gate.Kind.FAILED) {
-                // Edge menolak perintah sebelumnya (ACK gagal) atau pompa sebelumnya tidak melapor OFF.
+                // Edge menolak perintah sebelumnya, atau pompa sebelumnya tidak melapor OFF.
                 run = abort(run, now, gate.reasonCode(), gate.message(), pumps.map(Pumps::stirrer).orElse(null));
                 continue;
             }
@@ -332,12 +322,9 @@ public class FertilizationCoordinator {
         }
     }
 
-    /**
-     * Edge hanya menyalakan satu pompa dosing pada satu waktu, dan menolak pompa siram selama aduk/dosing masih ON.
-     * Penolakannya datang lewat ACK, setelah perintah terkirim. Karena itu langkah berikutnya menunggu: perintah
-     * sebelumnya sudah di-ACK berhasil dan aktuatornya sudah melapor OFF. Lebih dari {@code step-timeout}: dosing
-     * dihentikan, sedangkan siram tetap dicoba.
-     */
+    /** Edge hanya mengizinkan satu pompa dosing menyala, dan menolak pompa siram selama aduk/dosing ON; penolakannya
+     * baru datang lewat ACK. Jadi langkah berikutnya menunggu perintah sebelumnya di-ACK dan aktuatornya OFF.
+     * Lewat {@code step-timeout}: dosing dihentikan, siram tetap dicoba. */
     Gate gate(FertilizationRun run, Instant now) {
         boolean overdue = run.getNextActionAt() != null
                 && Duration.between(run.getNextActionAt(), now).compareTo(properties.stepTimeout()) > 0;
@@ -368,7 +355,7 @@ public class FertilizationCoordinator {
             }
             Gate previous = ack(previousUid, previousCode, overdue);
             if (previous.kind() == Gate.Kind.FAILED && isRefusal(previous)) {
-                // Pompa itu tidak menuang: jangan dihitung sebagai sudah dosing.
+                // Pompa tidak menuang, jadi tidak dihitung sudah dosing.
                 forget(run, step);
             }
             if (previous.kind() != Gate.Kind.READY) {
@@ -381,7 +368,7 @@ public class FertilizationCoordinator {
             }
         }
         if (step == FertilizationRun.Step.MIXING || step == FertilizationRun.Step.IRRIGATE) {
-            // Siram menunggu pompa aduk OFF; setelah step-timeout dicoba saja, penolakannya dicatat runner siram.
+            // Siram menunggu aduk OFF; lewat step-timeout tetap dicoba, penolakannya dicatat runner siram.
             if (active(properties.actuators().stirrer()) && !overdue) {
                 return Gate.WAIT;
             }
@@ -389,7 +376,7 @@ public class FertilizationCoordinator {
         return Gate.READY;
     }
 
-    /** Status ACK perintah {@code uid}; null = pompa itu tidak dinyalakan (0 detik). */
+    /** Status ACK perintah {@code uid}; null = pompa tidak dinyalakan (0 detik). */
     private Gate ack(String uid, String actuatorCode, boolean overdue) {
         if (uid == null) {
             return Gate.READY;
@@ -411,7 +398,7 @@ public class FertilizationCoordinator {
         };
     }
 
-    /** Penolakan yang pasti (pompa tidak menyala), bukan ACK yang hilang. */
+    /** Pompa pasti ditolak menyala, bukan ACK yang hilang. */
     private static boolean isRefusal(Gate gate) {
         return !"NO_ACK".equals(gate.reasonCode());
     }
@@ -503,7 +490,7 @@ public class FertilizationCoordinator {
         return Decision.DEFERRED;
     }
 
-    /** Menyalakan satu pompa dosing lalu menjadwalkan {@code next}; gagal = hentikan aduk dan siram setelah jeda. */
+    /** Menyalakan satu pompa dosing lalu menjadwalkan {@code next}. Bila gagal: aduk dihentikan, siram setelah jeda. */
     private FertilizationRun dose(
             FertilizationRun run, Instant now, Actuator pump, Integer seconds, FertilizationRun.Step next,
             Actuator stirrer) {
@@ -523,7 +510,7 @@ public class FertilizationCoordinator {
         run.setStep(next);
         Instant pumpEnd = now.plusSeconds(s);
         if (next == FertilizationRun.Step.MIXING) {
-            // Pompa aduk mati sendiri di akhir durasinya (sudah termasuk mix-seconds); siram setelah itu + jeda lapor OFF.
+            // Aduk mati sendiri di akhir durasinya; siram setelah itu + jeda lapor OFF.
             Instant stirrerEnd = run.getStartedAt().plusSeconds(run.getStirrerSeconds());
             Instant end = stirrerEnd.isAfter(pumpEnd) ? stirrerEnd : pumpEnd;
             run.setNextActionAt(end.plus(properties.settle()));
@@ -537,7 +524,7 @@ public class FertilizationCoordinator {
         return abort(run, now, reasonCode, message, stirrer, null);
     }
 
-    /** Dosing berhenti: aduk dimatikan, sesi siram tetap jalan setelah jeda. */
+    /** Dosing berhenti: aduk dimatikan, siram tetap jalan setelah jeda. */
     private FertilizationRun abort(
             FertilizationRun run, Instant now, String reasonCode, String message, Actuator stirrer, ApiException cause) {
         boolean partial = run.anyDosed();
@@ -580,7 +567,7 @@ public class FertilizationCoordinator {
         return new Irrigate(run.getIrrigationScheduleId(), run.getRunDate(), true);
     }
 
-    /** Pemupukan tidak dimulai; dicatat dan diberi peringatan paling banyak sekali per hari per alasan. */
+    /** Pemupukan tidak dimulai; dicatat dan diberi alert sekali per hari per alasan. */
     private void notPoured(
             Long scheduleId, LocalDate today, Instant now, FertilizationRun.Status status, String reasonCode,
             String message, Integer interval) {
@@ -645,7 +632,7 @@ public class FertilizationCoordinator {
                 .commandUid();
     }
 
-    /** Lama aduk: semua dosing + jeda antar pompa + selisih putaran pemeriksaan + {@code mix-seconds}, dibatasi pompa aduk. */
+    /** Lama aduk: semua dosing + jeda antar pompa + selisih pemeriksaan + {@code mix-seconds}, dibatasi pompa aduk. */
     private int stirrerSeconds(int dosingSeconds, Actuator stirrer) {
         long slack = 2 * properties.pumpGap().toSeconds() + 3 * properties.checkInterval().toSeconds();
         long wanted = dosingSeconds + slack + properties.mixSeconds();

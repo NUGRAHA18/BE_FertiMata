@@ -15,7 +15,7 @@ public interface AlertRepository extends JpaRepository<Alert, Long>, JpaSpecific
 
     long countByAcknowledgedFalseAndSeverity(AlertSeverity severity);
 
-    /** Used to avoid raising the same infrastructure alert again while it is still unacknowledged. */
+    /** Mencegah alert yang sama muncul lagi selama belum ditangani. */
     boolean existsByTypeAndRelatedDeviceIdAndAcknowledgedFalse(String type, Long deviceId);
 
     boolean existsByTypeAndRelatedSensorIdAndAcknowledgedFalse(String type, Long sensorId);
@@ -24,7 +24,7 @@ public interface AlertRepository extends JpaRepository<Alert, Long>, JpaSpecific
 
     boolean existsByTypeAndRelatedActuatorIdAndAcknowledgedAtAfter(String type, Long actuatorId, Instant since);
 
-    /** Menutup (tanpa pengguna) alert dengan tingkat ini yang dibuat sebelum {@code cutoff}; mengembalikan jumlah baris. */
+    /** Menutup alert (tanpa pengguna) yang dibuat sebelum {@code cutoff}; mengembalikan jumlah baris. */
     @Modifying(clearAutomatically = true)
     @Query("""
             update Alert a set a.acknowledged = true, a.acknowledgedAt = :now

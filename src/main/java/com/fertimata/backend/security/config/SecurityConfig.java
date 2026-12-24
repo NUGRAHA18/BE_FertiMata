@@ -70,26 +70,23 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> {
-                    // Refresh/logout membawa refresh token sebagai kredensialnya sendiri.
+                    // Refresh token di body adalah kredensialnya sendiri.
                     requests.requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh", "/api/auth/logout")
                             .permitAll();
                     requests.requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info")
                             .permitAll();
-                    // Handshake STOMP bersifat publik; frame CONNECT itu sendiri diotentikasi oleh
-                    // WebSocketAuthenticationInterceptor, yang dapat membaca token dari frame tersebut.
+                    // Handshake STOMP publik; token diperiksa di frame CONNECT oleh WebSocketAuthenticationInterceptor.
                     requests.requestMatchers("/ws", "/ws/**").permitAll();
                     if (appProperties.isDevelopment()) {
                         requests.requestMatchers(DOCS_PATHS).permitAll();
                     }
-                    // Siapa pun yang masuk boleh mengganti sandinya sendiri.
+                    // Semua pengguna boleh mengganti sandinya sendiri.
                     requests.requestMatchers(HttpMethod.POST, "/api/auth/change-password").authenticated();
-                    // Langganan notifikasi hanya menyangkut HP si pengguna, bukan data kebun; VIEWER juga
-                    // perlu peringatan darurat.
+                    // Langganan notifikasi hanya menyangkut HP pengguna; VIEWER juga perlu peringatan darurat.
                     requests.requestMatchers("/api/push/**").authenticated();
-                    // Kelola akun: OPERATOR (peran tertinggi).
+                    // Kelola akun hanya untuk OPERATOR.
                     requests.requestMatchers("/api/users/**").hasRole(Role.Names.OPERATOR);
-                    // VIEWER hanya membaca: setiap permintaan pengubah butuh OPERATOR;
-                    // satu aturan di sini lebih aman daripada anotasi di tiap controller.
+                    // VIEWER hanya membaca. Satu aturan di sini lebih aman daripada anotasi di tiap controller.
                     requests.requestMatchers(HttpMethod.POST, "/api/**").hasRole(Role.Names.OPERATOR);
                     requests.requestMatchers(HttpMethod.PUT, "/api/**").hasRole(Role.Names.OPERATOR);
                     requests.requestMatchers(HttpMethod.PATCH, "/api/**").hasRole(Role.Names.OPERATOR);
@@ -106,8 +103,7 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /** OPERATOR > VIEWER, dipakai aturan URL dan {@code @PreAuthorize("hasRole(...)")}:
-     * aturan VIEWER otomatis berlaku untuk OPERATOR. */
+    /** OPERATOR > VIEWER, berlaku untuk aturan URL dan {@code @PreAuthorize}. */
     @Bean
     public RoleHierarchy roleHierarchy() {
         return RoleHierarchyImpl.withDefaultRolePrefix()
@@ -116,7 +112,7 @@ public class SecurityConfig {
                 .build();
     }
 
-    /** BCrypt cost bawaan; tanpa delegating encoder karena tidak ada format sandi lama yang perlu dimigrasi. */
+    /** Tanpa delegating encoder karena tidak ada format sandi lama yang perlu dimigrasi. */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -129,8 +125,7 @@ public class SecurityConfig {
         ) {
             DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
             provider.setPasswordEncoder(passwordEncoder);
-            // Keeps the failure indistinguishable between "no such account" and "wrong password".
-            // provider.setHideUserNotFoundExceptions(true);
+            // Bawaan provider menyamakan "akun tidak ada" dan "sandi salah"; jangan diubah.
             return new ProviderManager(provider);
         }
 

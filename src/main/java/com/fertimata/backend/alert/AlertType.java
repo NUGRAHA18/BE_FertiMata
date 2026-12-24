@@ -1,48 +1,48 @@
 package com.fertimata.backend.alert;
 
-/** Well-known alert types. Constants, not an enum: the column is free text and devices/future rules may raise new types. */
+/** Konstanta, bukan enum: kolomnya teks bebas dan alat boleh mengirim tipe baru. */
 public final class AlertType {
 
-    /** A registered device stopped reporting within its configured timeout. */
+    /** Device terdaftar berhenti melapor melewati batas waktu. */
     public static final String DEVICE_OFFLINE = "DEVICE_OFFLINE";
 
-    /** A device that was offline started reporting again. */
+    /** Device yang offline melapor lagi. */
     public static final String DEVICE_RECOVERED = "DEVICE_RECOVERED";
 
-    /** An actuator command could not be delivered or the device reported it failed. */
+    /** Perintah tidak terkirim atau alat melaporkan gagal. */
     public static final String ACTUATOR_COMMAND_FAILED = "ACTUATOR_COMMAND_FAILED";
 
-    /** A telemetry message arrived that the backend could not fully process. */
+    /** Pesan telemetri tidak bisa diproses sepenuhnya. */
     public static final String TELEMETRY_REJECTED = "TELEMETRY_REJECTED";
 
-    /** A device reported a power source that is not a configured normal supply (e.g. BATTERY). */
+    /** Sumber daya yang dilaporkan bukan pasokan normal (mis. BATTERY). */
     public static final String POWER_BACKUP = "POWER_BACKUP";
 
-    /** A device that reported backup power reports a normal supply again. */
+    /** Daya kembali normal setelah memakai cadangan. */
     public static final String POWER_RESTORED = "POWER_RESTORED";
 
-    /** Jadwal siram tidak dijalankan: ditolak aturan keselamatan atau pompa tidak tersedia. */
+    /** Jadwal siram tidak jalan: ditolak aturan keselamatan atau pompa tidak tersedia. */
     public static final String IRRIGATION_SKIPPED = "IRRIGATION_SKIPPED";
 
-    /** Pemupukan yang jatuh tempo tidak menuang apa pun (data basi, AI tidak bisa dipakai, perintah ditolak). */
+    /** Pemupukan jatuh tempo tidak menuang apa pun (data basi, AI tidak bisa dipakai, perintah ditolak). */
     public static final String FERTILIZATION_SKIPPED = "FERTILIZATION_SKIPPED";
 
-    /** Pemupukan berhenti di tengah: sebagian pompa sempat menuang. */
+    /** Pemupukan berhenti di tengah; sebagian pompa sempat menuang. */
     public static final String FERTILIZATION_PARTIAL = "FERTILIZATION_PARTIAL";
 
-    /** Mode siram AI tidak bisa dipakai pada satu sesi; siram memakai lama isian jadwal (INFO). */
+    /** Mode siram AI gagal pada satu sesi; memakai lama isian jadwal (INFO). */
     public static final String IRRIGATION_AI_FALLBACK = "IRRIGATION_AI_FALLBACK";
 
     /** Pupuk tertunda beberapa hari berturut-turut karena AI menilai tidak perlu siram (INFO). */
     public static final String FERTILIZATION_POSTPONED = "FERTILIZATION_POSTPONED";
 
-    /** A sensor in the drift-check list has not been checked against a standard solution recently. */
+    /** Sensor dalam daftar uji drift sudah lama tidak dicek dengan larutan standar. */
     public static final String DRIFT_CHECK_DUE = "DRIFT_CHECK_DUE";
 
-    /** A dosing pump's flow calibration is missing or older than the recalibration interval. */
+    /** Kalibrasi debit pompa dosing belum ada atau kedaluwarsa. */
     public static final String PUMP_CALIBRATION_DUE = "PUMP_CALIBRATION_DUE";
 
-    /** Fallback for a device alert without a type; devices normally send their own (e.g. {@code SSR_SHORT}), stored as given. */
+    /** Cadangan untuk alert alat tanpa tipe. Tipe dari alat (mis. {@code SSR_SHORT}) disimpan apa adanya. */
     public static final String DEVICE_REPORTED = "DEVICE_REPORTED";
 
     private AlertType() {}
