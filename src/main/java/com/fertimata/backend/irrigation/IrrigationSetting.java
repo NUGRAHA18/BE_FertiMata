@@ -10,7 +10,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Mode lama siram (lihat V24): isian petani atau dihitung AI. Satu baris; belum ada = MANUAL. */
+/** Mode lama siram (V24). Satu baris; belum ada = MANUAL. */
 @Entity
 @Table(name = "irrigation_setting")
 @Getter
@@ -19,9 +19,9 @@ import lombok.Setter;
 public class IrrigationSetting extends AuditedEntity {
 
     public enum Mode {
-        /** Lama siram = durasi di jadwal (isian petani). */
+        /** Durasi isian petani di jadwal. */
         MANUAL,
-        /** Lama siram dihitung fuzzy {@code run_irrigation} AI; jam tetap dari jadwal. */
+        /** Durasi dari fuzzy AI; jam tetap dari jadwal. */
         AI
     }
 

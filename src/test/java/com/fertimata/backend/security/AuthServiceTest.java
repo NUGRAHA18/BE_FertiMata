@@ -77,7 +77,7 @@ class AuthServiceTest {
         assertThat(response.expiresAt()).isEqualTo(expiry);
         assertThat(response.user().username()).isEqualTo("operator");
         assertThat(response.user().role()).isEqualTo(Role.OPERATOR);
-        // The response record has no field that could carry a credential.
+        // Respons tidak punya field yang bisa membawa kredensial.
         assertThat(response.toString()).doesNotContain("notarealhash");
     }
 

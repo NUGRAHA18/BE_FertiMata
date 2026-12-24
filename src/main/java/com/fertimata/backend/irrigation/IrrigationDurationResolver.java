@@ -17,16 +17,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/**
- * Menentukan lama siram satu sesi. Mode MANUAL: isian jadwal, tanpa memanggil AI. Mode AI: AI dipanggil SEKALI per
- * sesi (tiap panggilan tercatat di riwayat AI) dan hasilnya dipakai untuk pupuk dan siram:
- *
+/** Menentukan lama siram satu sesi. MANUAL: isian jadwal. AI: dipanggil SEKALI per sesi, dipakai untuk pupuk dan siram:
  * <ul>
- *   <li>detik &gt; 0: dibulatkan (paling sedikit 1 s) dan dipotong {@code maxRunSeconds} pompa;
- *   <li>0 detik: AI menilai tidak perlu siram, bukan kegagalan ({@link Decision#skipsWatering()});
- *   <li>AI gagal, tidak diatur, atau masukan belum siap: isian jadwal sebagai cadangan (FALLBACK) + alert INFO.
- * </ul>
- */
+ *   <li>detik &gt; 0: dibulatkan (minimal 1 s) dan dibatasi {@code maxRunSeconds} pompa;
+ *   <li>0 detik: tidak perlu siram, bukan kegagalan ({@link Decision#skipsWatering()});
+ *   <li>AI gagal atau masukan belum siap: isian jadwal (FALLBACK) + alert INFO.
+ * </ul> */
 @Component
 public class IrrigationDurationResolver {
 
@@ -105,7 +101,7 @@ public class IrrigationDurationResolver {
         return new Decision(IrrigationRun.DurationSource.AI, run, seconds, null, message);
     }
 
-    /** AI tidak bisa dipakai: isian jadwal, dan petani diberi tahu lewat alert INFO. */
+    /** AI tidak bisa dipakai: pakai isian jadwal dan beri tahu petani lewat alert INFO. */
     private Decision fallback(IrrigationScheduleService.Due due, String reasonCode, Double aiSeconds, String detail) {
         String at = HH_MM.format(due.time());
         log.warn("AI irrigation unusable at {} ({}): {}; using the schedule's {} s", at, reasonCode, detail,
@@ -134,7 +130,7 @@ public class IrrigationDurationResolver {
                 message + " Detail: " + detail);
     }
 
-    /** Hanya masalah form {@code run_irrigation}; field {@code fertilization.*} tidak dipakai siram. */
+    /** Hanya masalah form siram; field {@code fertilization.*} tidak dipakai. */
     private static String problems(AiInputsResponse inputs) {
         List<String> problems = inputs.problems().stream().filter(p -> p.startsWith("irrigation.")).toList();
         return String.join("; ", problems.isEmpty() ? inputs.problems() : problems);

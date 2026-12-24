@@ -1,7 +1,7 @@
 package com.fertimata.backend.actuator.safety;
 
-/** One interlock before record/publish: throw {@code InvalidCommandException} for a malformed request,
- * {@link SafetyInterlockException} when plant state forbids it. Every guard bean is picked up automatically. */
+/** Satu interlock sebelum perintah dicatat dan dikirim. Lempar {@code InvalidCommandException} bila permintaan salah,
+ * {@link SafetyInterlockException} bila kondisi alat melarang. Semua bean guard dipakai otomatis. */
 public interface CommandGuard {
 
     void check(CommandContext context);

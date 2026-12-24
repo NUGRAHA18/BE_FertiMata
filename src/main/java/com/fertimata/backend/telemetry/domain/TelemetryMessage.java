@@ -17,7 +17,7 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Verbatim telemetry envelope, kept for inspection/replay even when rejected; metrics are normalised into {@link SensorReading}. */
+/** Payload telemetri apa adanya, disimpan untuk pemeriksaan walau ditolak. Metriknya ada di {@link SensorReading}. */
 @Entity
 @Table(name = "telemetry_message")
 @Getter
@@ -25,12 +25,12 @@ import org.hibernate.type.SqlTypes;
 @NoArgsConstructor
 public class TelemetryMessage extends BaseEntity {
 
-    /** Null when the payload referenced a device that is not registered. */
+    /** Null bila device tidak terdaftar. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "device_id")
     private Device device;
 
-    /** Always recorded, even when no device row matches, so bad traffic can be traced. */
+    /** Selalu diisi walau device tidak terdaftar, supaya pengirimnya bisa dilacak. */
     @Column(name = "device_code", nullable = false, length = 64)
     private String deviceCode;
 
@@ -46,15 +46,15 @@ public class TelemetryMessage extends BaseEntity {
     @Column(nullable = false, length = 24)
     private TelemetryStatus status;
 
-    /** Why the message was rejected or only partially accepted. Null on success. */
+    /** Alasan ditolak atau diterima sebagian; null bila sukses. */
     @Column(name = "error_message", length = 512)
     private String errorMessage;
 
-    /** Timestamp supplied by the device, or the receive time when the device supplied none. */
+    /** Waktu dari alat, atau waktu terima bila alat tidak mengirimnya. */
     @Column(name = "recorded_at", nullable = false)
     private Instant recordedAt;
 
-    /** Server-side arrival time. Always trustworthy, unlike a device clock. */
+    /** Waktu tiba di server; selalu bisa dipercaya, beda dengan jam alat. */
     @Column(name = "received_at", nullable = false)
     private Instant receivedAt;
 

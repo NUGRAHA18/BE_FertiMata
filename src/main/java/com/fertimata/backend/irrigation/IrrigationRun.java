@@ -14,7 +14,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Satu sesi siram terjadwal (lihat V21); riwayat untuk melacak error, berbeda dari last_* yang ditimpa. */
+/** Riwayat satu sesi siram terjadwal (V21); berbeda dari kolom last_* di jadwal yang selalu ditimpa. */
 @Entity
 @Table(name = "irrigation_run")
 @Getter
@@ -22,13 +22,13 @@ import lombok.Setter;
 @NoArgsConstructor
 public class IrrigationRun extends AuditedEntity {
 
-    /** Asal lama siram pada sesi ini (lihat V24). */
+    /** Asal lama siram (V24). */
     public enum DurationSource {
         /** Isian petani di jadwal. */
         MANUAL,
         /** Hasil AI (dipotong batas pompa). */
         AI,
-        /** Mode AI, tetapi AI tidak bisa dipakai: isian jadwal sebagai cadangan. */
+        /** Mode AI, tetapi AI gagal: memakai isian jadwal. */
         FALLBACK
     }
 
@@ -58,14 +58,14 @@ public class IrrigationRun extends AuditedEntity {
     @Column(name = "duration_source", length = 16)
     private DurationSource durationSource;
 
-    /** Jawaban mentah AI (detik) sebelum dipotong batas pompa. */
+    /** Jawaban mentah AI (detik), sebelum dibatasi pompa. */
     @Column(name = "ai_duration_seconds", precision = 8, scale = 2)
     private BigDecimal aiDurationSeconds;
 
     @Column(name = "command_uid", length = 64)
     private String commandUid;
 
-    /** Waktu hasil ini dicatat (untuk WAITING yang diperbarui: waktu hasil akhirnya). */
+    /** Waktu hasil dicatat; untuk WAITING, waktu hasil akhirnya. */
     @Column(name = "recorded_at", nullable = false)
     private Instant recordedAt;
 }

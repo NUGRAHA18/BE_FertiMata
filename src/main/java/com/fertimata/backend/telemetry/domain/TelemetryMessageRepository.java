@@ -14,7 +14,7 @@ public interface TelemetryMessageRepository extends JpaRepository<TelemetryMessa
 
     long countByStatusAndReceivedAtAfter(TelemetryStatus status, Instant since);
 
-    /** Menghapus ≤ {@code batchSize} payload mentah sebelum {@code cutoff}; pembacaan dilepas (ON DELETE SET NULL, V3). */
+    /** Menghapus ≤ {@code batchSize} payload sebelum {@code cutoff}; bacaannya tetap ada (ON DELETE SET NULL, V3). */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(
             value =

@@ -17,7 +17,7 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Satu pasangan pembacaan sensor in-situ dan hasil uji lab dari titik yang sama (Protokol-Data.md §7). */
+/** Pasangan bacaan sensor dan hasil lab dari titik yang sama (Protokol-Data.md §7). */
 @Entity
 @Table(name = "calibration_sample")
 @Getter

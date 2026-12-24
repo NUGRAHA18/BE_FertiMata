@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Semua endpoint di sini hanya untuk OPERATOR (ditegakkan juga di SecurityConfig). */
+/** Hanya untuk OPERATOR (ditegakkan juga di SecurityConfig). */
 @RestController
 @RequestMapping("/api/users")
 @Tag(name = "Users", description = "Account management (OPERATOR only)")

@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/** MQTT adapter for the command port: the only class that knows a command becomes JSON on a topic. */
+/** Adaptor MQTT: satu-satunya kelas yang mengubah perintah menjadi JSON di topik. */
 @Component
 public class MqttActuatorCommandTransport implements ActuatorCommandTransport {
 

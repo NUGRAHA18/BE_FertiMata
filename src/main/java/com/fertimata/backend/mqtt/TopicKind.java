@@ -1,18 +1,18 @@
 package com.fertimata.backend.mqtt;
 
-/** Logical broker channels; the backend only publishes on {@link #COMMAND} and only consumes the rest. */
+/** Jenis kanal broker; backend hanya mengirim di {@link #COMMAND} dan menerima di sisanya. */
 public enum TopicKind {
-    /** Device to backend: sensor measurements. */
+    /** Alat ke backend: bacaan sensor. */
     TELEMETRY(false),
-    /** Device to backend: heartbeat and device/actuator state. */
+    /** Alat ke backend: heartbeat dan state device/aktuator. */
     STATUS(false),
-    /** Backend to device: actuator commands. */
+    /** Backend ke alat: perintah aktuator. */
     COMMAND(true),
-    /** Device to backend: the outcome of a command it was given. */
+    /** Alat ke backend: hasil perintah. */
     COMMAND_ACK(false),
-    /** Device to backend: results from the vision model. */
+    /** Alat ke backend: hasil model vision. */
     AI(false),
-    /** Device to backend: a fault the edge detected itself (SSR stuck on, dry-running pump); stored, not re-derived. */
+    /** Alat ke backend: gangguan yang dideteksi edge (SSR macet, pompa kering). */
     ALERT(false);
 
     private final boolean outbound;

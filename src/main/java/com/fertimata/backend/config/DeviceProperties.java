@@ -5,8 +5,8 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-/** Liveness/registrasi device: tanpa heartbeat selama {@code offlineTimeout} → OFFLINE (device mati tak sempat lapor).
- * TODO(hardware): set beberapa kali interval heartbeat edge. {@code autoRegister} untuk testing, false di produksi. */
+/** Device tanpa kabar selama {@code offlineTimeout} dianggap OFFLINE. {@code autoRegister} untuk uji, false di produksi.
+ * TODO(hardware): isi beberapa kali interval heartbeat edge. */
 @Validated
 @ConfigurationProperties(prefix = "app.device")
 public record DeviceProperties(

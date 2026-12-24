@@ -9,7 +9,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/** Stores a detection reported by the vision model running on the device. */
 @Component
 public class AiDetectionMqttHandler implements MqttMessageHandler {
 

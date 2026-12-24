@@ -16,8 +16,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/** Mengirim satu notifikasi terenkripsi. Kunci VAPID rusak/tidak sepasang menghentikan startup (seperti
- * {@code JWT_SECRET} kosong): lebih baik gagal di awal daripada notifikasi darurat diam-diam tidak sampai. */
+/** Mengirim satu notifikasi terenkripsi. Kunci VAPID yang salah menghentikan startup: lebih baik gagal di awal
+ * daripada notifikasi darurat diam-diam tidak sampai. */
 @Component
 public class WebPushClient {
 
@@ -26,7 +26,7 @@ public class WebPushClient {
     public enum Outcome {
         /** Server push menerima notifikasi. */
         DELIVERED,
-        /** Langganan sudah tidak berlaku (404/410): hapus. */
+        /** Langganan tidak berlaku lagi (404/410): hapus. */
         GONE,
         /** Gagal sementara atau ditolak; langganan disimpan. */
         FAILED
@@ -61,12 +61,12 @@ public class WebPushClient {
         return signer != null;
     }
 
-    /** Kunci publik VAPID untuk {@code pushManager.subscribe({applicationServerKey})} di browser. */
+    /** Kunci publik VAPID untuk {@code pushManager.subscribe} di browser. */
     public String publicKey() {
         return signer == null ? null : signer.publicKey();
     }
 
-    /** Endpoint harus HTTPS ke salah satu server push yang dikenal. */
+    /** Harus HTTPS ke server push yang dikenal. */
     public boolean isAllowedEndpoint(String endpoint) {
         URI uri;
         try {
@@ -115,7 +115,7 @@ public class WebPushClient {
             log.warn("Push service {} answered {}: {}", uri.getHost(), status, abbreviate(response.body()));
             return new Delivery(Outcome.FAILED, status);
         } catch (GeneralSecurityException | IllegalArgumentException ex) {
-            // Kunci langganan rusak: browser tidak akan pernah bisa membukanya.
+            // Kunci langganan rusak; browser tidak akan bisa membuka pesannya.
             log.warn("Push subscription has unusable keys: {}", ex.getMessage());
             return new Delivery(Outcome.GONE, 0);
         } catch (IOException ex) {
@@ -147,7 +147,7 @@ public class WebPushClient {
         }
     }
 
-    /** Kunci publik yang bukan pasangan kunci privat membuat setiap notifikasi ditolak 403. */
+    /** Kunci publik yang tidak sepasang membuat semua notifikasi ditolak 403. */
     private static void requirePair(ECPublicKey publicKey, ECPrivateKey privateKey) throws GeneralSecurityException {
         byte[] probe = "fertimata-vapid-check".getBytes(StandardCharsets.US_ASCII);
         Signature signer = Signature.getInstance("SHA256withECDSA");

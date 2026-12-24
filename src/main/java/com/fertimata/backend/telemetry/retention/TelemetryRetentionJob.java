@@ -8,7 +8,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Membatasi ukuran tabel telemetri: hapus per batch, berhenti setelah {@code max-batches-per-run}; sisanya putaran berikutnya. */
+/** Menghapus telemetri lama per batch, paling banyak {@code max-batches-per-run}; sisanya putaran berikutnya. */
 @Component
 @ConditionalOnProperty(prefix = "app.telemetry.retention", name = "enabled", havingValue = "true")
 public class TelemetryRetentionJob {
@@ -43,13 +43,13 @@ public class TelemetryRetentionJob {
         }
     }
 
-    /** Dipisah dari {@link #run()} agar bisa diuji tanpa scheduler. */
+    /** Dipisah dari {@link #run()} supaya bisa diuji tanpa scheduler. */
     RunResult runOnce(Instant now) {
         int batch = properties.batchSize();
         Instant readingsCutoff = now.minus(properties.readingsMaxAge());
         Instant messagesCutoff = now.minus(properties.rawMessagesMaxAge());
 
-        // Pembacaan dulu: setelah pembacaan tua hilang, pesan mentahnya tidak dirujuk siapa pun.
+        // Bacaan dulu, supaya pesan mentahnya tidak lagi dirujuk.
         Drain readings = drain(() -> service.purgeReadingsBatch(readingsCutoff, batch), batch);
         Drain messages = drain(() -> service.purgeMessagesBatch(messagesCutoff, batch), batch);
         return new RunResult(readings.deleted(), messages.deleted(), readings.truncated() || messages.truncated());

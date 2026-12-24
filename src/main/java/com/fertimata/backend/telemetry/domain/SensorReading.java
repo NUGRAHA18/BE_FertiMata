@@ -15,7 +15,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** One metric of one message. Rows, not per-kind tables; numeric + text columns so non-numeric metrics need no migration. */
+/** Satu metrik dari satu pesan. Kolom numerik + teks supaya metrik non-angka tidak butuh migrasi. */
 @Entity
 @Table(name = "sensor_reading")
 @Getter
@@ -23,7 +23,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class SensorReading extends BaseEntity {
 
-    /** Payload mentah asal pembacaan ini. Null setelah payload dibersihkan oleh kebijakan retensi. */
+    /** Payload asal; null setelah dibersihkan retensi. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "telemetry_message_id")
     private TelemetryMessage telemetryMessage;
@@ -32,12 +32,12 @@ public class SensorReading extends BaseEntity {
     @JoinColumn(name = "sensor_id", nullable = false)
     private Sensor sensor;
 
-    /** Denormalised for the common "everything from this device" query. */
+    /** Diduplikasi dari sensor untuk query per device. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "device_id", nullable = false)
     private Device device;
 
-    /** Copied from the sensor at write time so history survives a sensor being renamed. */
+    /** Disalin dari sensor saat ditulis supaya riwayat tetap utuh bila sensor diganti nama. */
     @Column(name = "metric_key", nullable = false, length = 64)
     private String metricKey;
 

@@ -29,10 +29,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Turns telemetry into stored readings and a realtime push, identically for broker, simulator and dev endpoint.
- * Rejected messages are still recorded, and one bad metric does not discard the good ones.
- */
+/** Mengubah telemetri menjadi bacaan tersimpan dan push realtime; sama untuk broker, simulator, dan endpoint dev.
+ * Pesan yang ditolak tetap dicatat, dan satu metrik rusak tidak membuang metrik lain. */
 @Service
 public class TelemetryIngestService {
 
@@ -63,7 +61,7 @@ public class TelemetryIngestService {
         this.jsonSupport = jsonSupport;
     }
 
-    /** Ingests one message. {@code deviceCode} comes from the MQTT topic, never the payload, so a device cannot impersonate another. */
+    /** {@code deviceCode} dari topik MQTT, bukan payload, supaya device tidak bisa menyamar. */
     @Transactional
     public TelemetryIngestResult ingest(
             String deviceCode, Instant deviceTimestamp, Map<String, Object> data, TelemetrySource source) {
@@ -129,7 +127,7 @@ public class TelemetryIngestService {
         deviceService.recordContact(resolvedDevice, recordedAt, null);
         publishUpdate(resolvedDevice, recordedAt, savedReadings);
 
-        // Pesan normal cukup DEBUG: INFO per pesan (PZEM tiap 3 detik) mendorong log penting keluar dari rotasi Docker.
+        // Pesan normal cukup DEBUG; INFO per pesan akan mendorong log penting keluar dari rotasi Docker.
         if (rejectedMetrics.isEmpty()) {
             log.debug(
                     "Telemetry ingested from {} via {}: {} reading(s) stored",
@@ -171,7 +169,8 @@ public class TelemetryIngestService {
         }
     }
 
-    /** Overrides only timestamps implausibly in the future (wrong clock); missing = arrival time, past kept (buffer replay). */
+    /** Hanya waktu yang terlalu maju yang diganti. Kosong = waktu tiba; waktu lampau
+     * dipertahankan (kiriman dari buffer). */
     private Instant normaliseTimestamp(String deviceCode, Instant deviceTimestamp, Instant receivedAt) {
         if (deviceTimestamp == null) {
             return receivedAt;
@@ -209,7 +208,7 @@ public class TelemetryIngestService {
         reading.setMetricKey(metricKey);
         reading.setNumericValue(value.numeric());
         reading.setTextValue(value.text());
-        // Unit comes from the sensor, never the payload, so a device cannot change what a number means.
+        // Satuan dari sensor, bukan payload, supaya device tidak bisa mengubah arti angka.
         reading.setUnit(sensor.getUnit());
         reading.setRecordedAt(recordedAt);
         reading.setReceivedAt(receivedAt);
@@ -233,11 +232,11 @@ public class TelemetryIngestService {
                 new TelemetryUpdate(device.getId(), device.getDeviceCode(), recordedAt, payload));
     }
 
-    /** {@code SENSOR_READING_UPDATED} payload: one event per message, not per metric. */
+    /** Payload {@code SENSOR_READING_UPDATED}: satu event per pesan, bukan per metrik. */
     public record TelemetryUpdate(
             Long deviceId, String deviceCode, Instant recordedAt, List<SensorReadingResponse> readings) {}
 
-    /** Parsed value: numbers stay numeric (aggregatable), other scalars text; objects/arrays rejected (no contract yet). */
+    /** Angka disimpan numerik, skalar lain sebagai teks; objek dan array ditolak. */
     private record MetricValue(BigDecimal numeric, String text) {
 
         static Optional<MetricValue> parse(Object raw) {
@@ -253,7 +252,7 @@ public class TelemetryIngestService {
             if (raw instanceof String value) {
                 return parseString(value);
             }
-            // null, objects and arrays: nothing meaningful can be stored without a contract.
+            // null, objek, dan array tidak punya kontrak, jadi tidak disimpan.
             return Optional.empty();
         }
 

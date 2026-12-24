@@ -4,8 +4,8 @@ import java.time.Duration;
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/** Broker and topic config. Topic names are provisional, so every topic is a template here, never in Java.
- * {@code enabled=false} uses the in-memory loopback (no broker/hardware); credentials are never logged. */
+/** Pengaturan broker dan topik. Nama topik belum final, jadi semuanya template di sini, bukan di kode Java.
+ * {@code enabled=false} memakai loopback tanpa broker. */
 @ConfigurationProperties(prefix = "app.mqtt")
 public record MqttProperties(
         boolean enabled,
@@ -21,10 +21,10 @@ public record MqttProperties(
         boolean automaticReconnect,
         Map<TopicKind, String> topics) {
 
-    /** Placeholder replaced by a device code when a topic is built. */
+    /** Diganti kode device saat topik dibentuk. */
     public static final String DEVICE_PLACEHOLDER = "{deviceId}";
 
-    /** Never include credentials in diagnostics. */
+    /** Kredensial tidak boleh ikut tercetak. */
     @Override
     public String toString() {
         return "MqttProperties{enabled=%s, brokerUrl=%s, clientId=%s, qos=%d}"

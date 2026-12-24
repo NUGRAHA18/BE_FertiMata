@@ -9,10 +9,10 @@ import java.security.interfaces.ECPublicKey;
 import java.time.Duration;
 import java.time.Instant;
 
-/** Header {@code Authorization: vapid} (RFC 8292): bukti ke server push bahwa pengirim memegang kunci langganan. */
+/** Header {@code Authorization: vapid} (RFC 8292): bukti bahwa pengirim memegang kunci langganan. */
 final class VapidSigner {
 
-    /** RFC 8292 membatasi exp paling lama 24 jam; 12 jam memberi ruang untuk jam yang tidak sinkron. */
+    /** RFC 8292 membatasi exp 24 jam; 12 jam memberi ruang bila jam tidak sinkron. */
     private static final Duration TOKEN_LIFETIME = Duration.ofHours(12);
 
     private final ECPrivateKey privateKey;
@@ -36,7 +36,7 @@ final class VapidSigner {
                 .formatted(audience, now.plus(TOKEN_LIFETIME).getEpochSecond(), subject));
         String signingInput = header + "." + claims;
 
-        // P1363 = r || s, 64 byte: format tanda tangan yang diminta JWS ES256, bukan DER.
+        // P1363 = r || s, 64 byte: format yang diminta JWS ES256, bukan DER.
         Signature signature = Signature.getInstance("SHA256withECDSAinP1363Format");
         signature.initSign(privateKey);
         signature.update(signingInput.getBytes(StandardCharsets.US_ASCII));

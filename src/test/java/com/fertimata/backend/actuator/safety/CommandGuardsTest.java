@@ -33,10 +33,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/** Pins every interlock rule, including the universal one: a stop is never blocked. */
+/** Menguji semua interlock, termasuk aturan umum: perintah stop tidak pernah diblokir. */
 class CommandGuardsTest {
 
-    /** Mirrors the FERTIMATA Rev A policy in hardware/fertimata-rev-a.yml. */
+    /** Sama dengan kebijakan di hardware/fertimata-rev-a.yml. */
     private static final ActuatorSafetyProperties REV_A = new ActuatorSafetyProperties(
             List.of("ON"),
             "durationSeconds",
@@ -176,16 +176,16 @@ class CommandGuardsTest {
             Actuator pan = actuator(30L, panel, "CAMERA-PAN", "CAMERA_PAN");
             when(repository.findAllWithDevice()).thenReturn(List.of(n, p, trolley, pan));
 
-            // Trolley and pan share no group: moving with the camera facing west is allowed.
+            // Trolley dan pan tidak segrup: trolley boleh jalan saat kamera menghadap barat.
             pan.reportState("ON", Instant.now());
             assertThatCode(() -> guard.check(on(trolley, Map.of("durationSeconds", 60))))
                     .doesNotThrowAnyException();
 
-            // Two dosing pumps are the same type: sequencing them is the edge agent's call.
+            // Dua pompa dosing setipe; urutannya diatur edge.
             p.reportState("ON", Instant.now());
             assertThatCode(() -> guard.check(on(n, Map.of("durationSeconds", 5)))).doesNotThrowAnyException();
 
-            // The group is symmetric: a running dosing pump also holds the trolley.
+            // Grup berlaku dua arah: dosing yang berjalan juga menahan trolley.
             assertThatThrownBy(() -> guard.check(on(trolley, Map.of("durationSeconds", 60))))
                     .isInstanceOf(SafetyInterlockException.class);
         }
@@ -208,7 +208,7 @@ class CommandGuardsTest {
             assertThatThrownBy(() -> guard.check(on(pan, Map.of())))
                     .isInstanceOf(SafetyInterlockException.class)
                     .hasMessageContaining("TROLLEY-RUN");
-            // Switching back to east is a stop command, and stops are never blocked.
+            // Kembali ke timur adalah perintah stop, dan stop tidak pernah diblokir.
             assertThatCode(() -> guard.check(off(pan))).doesNotThrowAnyException();
 
             trolley.reportState("OFF", Instant.now());
@@ -283,8 +283,8 @@ class CommandGuardsTest {
     @Nested
     class Vocabulary {
 
-        /** Mirrors virtual actuators of hardware/fertimata-rev-a.yml (BE-1); DOSING_LOOP (out of the catalog since V9)
-         * stays to cover NUMBER and TEXT parameter kinds. */
+        /** Sama dengan aktuator virtual di hardware/fertimata-rev-a.yml; DOSING_LOOP (dihapus di V9) dipertahankan
+         * untuk menguji parameter NUMBER dan TEXT. */
         private static final CommandVocabularyProperties VOCABULARY = new CommandVocabularyProperties(List.of(
                 new CommandVocabularyProperties.Vocabulary(List.of("DOSING_PUMP"), List.of("ON", "OFF"), null),
                 new CommandVocabularyProperties.Vocabulary(
@@ -342,7 +342,7 @@ class CommandGuardsTest {
             assertThatThrownBy(() -> guard.check(command(goTo, "GOTO_STATION", Map.of("station", 2.5))))
                     .isInstanceOf(InvalidCommandException.class)
                     .hasMessageContaining("whole number");
-            // A string is refused even when it looks like a number: the edge reads the JSON type.
+            // Teks ditolak walau mirip angka: edge membaca tipe JSON.
             assertThatThrownBy(() -> guard.check(command(goTo, "GOTO_STATION", Map.of("station", "3"))))
                     .isInstanceOf(InvalidCommandException.class);
         }
@@ -363,7 +363,7 @@ class CommandGuardsTest {
             assertThatThrownBy(() -> guard.check(command(loop, "DOSE_TO_TARGET", Map.of("targetEc", 2.2))))
                     .isInstanceOf(InvalidCommandException.class)
                     .hasMessageContaining("requires parameter phase");
-            // Rules belong to one command: STOP carries no parameters at all.
+            // Aturan parameter berlaku per perintah: STOP tidak punya parameter.
             assertThatCode(() -> guard.check(command(loop, "STOP", Map.of()))).doesNotThrowAnyException();
         }
 

@@ -6,8 +6,8 @@ import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-/** Input fuzzy layanan AI ({@code GET /api/ai/inputs}): field form Swagger AI → metric key sensor, lewat konfigurasi.
- * Bacaan lebih tua dari {@code maxAge} dianggap basi (aturan keselamatan S9: jangan dosing dengan data basi). */
+/** Pemetaan field form Swagger AI ke metric key sensor untuk {@code GET /api/ai/inputs}.
+ * Bacaan lebih tua dari {@code maxAge} dianggap basi (S9: jangan dosing dengan data basi). */
 @Validated
 @ConfigurationProperties(prefix = "app.ai.inputs")
 public record AiInputsProperties(

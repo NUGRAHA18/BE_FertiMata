@@ -7,8 +7,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/** Single entry point for broker messages: resolve topic, route to a handler, and never let one bad
- * message take down the subscriber. Knows nothing about sensors or actuators. */
+/** Pintu masuk semua pesan broker: kenali topik lalu teruskan ke handler. Satu pesan rusak tidak boleh
+ * mematikan subscriber. */
 @Component
 public class MqttInboundDispatcher {
 
@@ -40,7 +40,7 @@ public class MqttInboundDispatcher {
         try {
             handler.handle(resolved.deviceCode(), payload);
         } catch (RuntimeException ex) {
-            // An unprocessable message must not kill the subscriber or stall the broker connection.
+            // Pesan yang gagal diproses tidak boleh mematikan subscriber atau menahan koneksi broker.
             log.error("Failed to process {} message from {}: {}", resolved.kind(), resolved.deviceCode(),
                     ex.getMessage(), ex);
         }

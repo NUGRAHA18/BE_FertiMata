@@ -9,8 +9,8 @@ import java.util.Optional;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/** Symmetric exclusion between type groups. Rev A: dosing vs trolley (UPS gives loads only 4 A) and vs distribution
- * pump (still mixing). Uses last reported state, so it narrows the window; the edge owns hard sequencing. */
+/** Larangan dua arah antar tipe. Rev A: dosing vs trolley (UPS hanya 4 A) dan dosing vs pompa siram (masih aduk).
+ * Memakai state laporan terakhir; urutan yang ketat tetap dijaga edge. */
 @Component
 @Order(40)
 public class ExclusiveOperationGuard implements CommandGuard {

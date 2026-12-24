@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Tanaman yang ditambahkan petani supaya tampil di dashboard: tambah, lihat, hapus. */
+/** Tanaman yang ditambahkan petani untuk dashboard. */
 @Service
 public class PlantService {
 
@@ -65,7 +65,8 @@ public class PlantService {
         return PlantResponse.from(saved);
     }
 
-    /** Menghapus tanaman (deteksi AI tetap ada); tanaman terakhir ikut mengosongkan tanggal tanam (keputusan 29 Okt 2026). */
+    /** Menghapus tanaman; deteksi AI tetap ada. Tanaman terakhir ikut mengosongkan
+     * tanggal tanam (keputusan 29 Okt 2026). */
     @Transactional
     public void delete(Long id) {
         Plant plant = require(id);
@@ -78,7 +79,7 @@ public class PlantService {
         }
     }
 
-    /** "Melon 06" -> "Melon-06"; bila sudah dipakai, "Melon-06-2", "Melon-06-3", dst. */
+    /** "Melon 06" -> "Melon-06"; bila sudah dipakai, "Melon-06-2", dst. */
     String uniqueCodeFrom(String name) {
         String base = name.trim().replaceAll("[^A-Za-z0-9._-]+", "-").replaceAll("-{2,}", "-").replaceAll("^-|-$", "");
         if (base.isEmpty()) {

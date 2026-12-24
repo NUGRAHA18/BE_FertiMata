@@ -13,7 +13,7 @@ import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Component;
 
-/** Publishes via the Spring Integration outbound channel; Paho, channel and header names stop here. */
+/** Mengirim lewat Spring Integration; detail Paho dan channel berhenti di sini. */
 @Component
 @ConditionalOnProperty(prefix = "app.mqtt", name = "enabled", havingValue = "true")
 public class SpringIntegrationMqttPublisher implements MqttPublisher {
@@ -39,7 +39,7 @@ public class SpringIntegrationMqttPublisher implements MqttPublisher {
         } catch (MessagePublishException ex) {
             throw ex;
         } catch (RuntimeException ex) {
-            // Includes broker-unreachable failures raised by the Paho handler.
+            // Termasuk broker tidak terjangkau (dari handler Paho).
             throw new MessagePublishException("Could not publish to MQTT topic " + topic, ex);
         }
     }

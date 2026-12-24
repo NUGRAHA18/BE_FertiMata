@@ -45,7 +45,7 @@ class FertilizationDoseServiceTest {
 
     private FertilizationDoseService service;
     private final Map<String, Actuator> pumps = new HashMap<>();
-    /** ml/s per actuator id; absent = not calibrated. */
+    /** ml/s per id aktuator; tidak ada = belum dikalibrasi. */
     private final Map<Long, BigDecimal> flows = new HashMap<>();
     private Optional<FertilizationDoseSetting> stored = Optional.empty();
 
@@ -115,7 +115,7 @@ class FertilizationDoseServiceTest {
                 service.manualDose(pumps.get("DOSING-N"), pumps.get("DOSING-P"), pumps.get("DOSING-K"));
         assertThat(seconds.nitrogenSeconds()).isEqualTo(25.0);
         assertThat(seconds.phosphorusSeconds()).isZero();
-        // 0,5 ml = 0,25 s, still at least 1 s so it is not silently dropped.
+        // 0,5 ml = 0,25 s, tetap minimal 1 s supaya tidak hilang diam-diam.
         assertThat(seconds.potassiumSeconds()).isEqualTo(1.0);
     }
 
@@ -127,7 +127,7 @@ class FertilizationDoseServiceTest {
         assertThat(reason(() -> service.update(manual("301", "0", "0"), "op"))).isEqualTo("TOO_MUCH");
         flows.remove(2L);
         assertThat(reason(() -> service.update(manual("10", "10", "0"), "op"))).isEqualTo("PUMP_NOT_CALIBRATED");
-        // An uncalibrated pump with 0 ml is fine.
+        // Pompa yang belum dikalibrasi boleh bila takarannya 0 ml.
         assertThat(service.update(manual("10", "0", "10"), "op").mode()).isEqualTo(FertilizationDoseSetting.Mode.MANUAL);
     }
 

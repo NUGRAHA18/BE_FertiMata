@@ -27,12 +27,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/**
- * Mengirim ON berdurasi ke pompa siram lewat {@link ActuatorCommandService#issueSystemCommand} (aturan keselamatan berlaku).
- * Siram yang ditolak atau terlewat lebih dari {@code grace} tidak diulang. Lama siram = durasi jadwal isian petani
- * (mode MANUAL, bawaan), atau dihitung AI per sesi (mode AI, {@link IrrigationDurationResolver}; isian jadwal menjadi
- * cadangan). AI yang menilai tidak perlu siram (0 detik) melewati siram dan menunda pupuk hari itu.
- */
+/** Menyalakan pompa siram lewat {@link ActuatorCommandService#issueSystemCommand}, jadi aturan keselamatan berlaku.
+ * Siram yang ditolak atau terlewat lebih dari {@code grace} tidak diulang. Lama siram dari isian jadwal (MANUAL)
+ * atau AI ({@link IrrigationDurationResolver}). Bila AI memberi 0 detik, siram dilewati dan pupuk ditunda. */
 @Component
 public class IrrigationScheduleRunner {
 
@@ -83,7 +80,7 @@ public class IrrigationScheduleRunner {
         }
     }
 
-    /** Dipisah dari {@link #run()} agar bisa diuji tanpa scheduler. */
+    /** Dipisah dari {@link #run()} supaya bisa diuji tanpa scheduler. */
     public void runDue(Instant now) {
         ZonedDateTime local = now.atZone(schedules.zone());
         LocalDate today = local.toLocalDate();
@@ -100,7 +97,7 @@ public class IrrigationScheduleRunner {
                 log.warn("Irrigation at {} missed by {}", due.time(), late);
                 continue;
             }
-            // Mode AI: AI dipanggil sekali di sini; hasilnya dipakai pupuk (lewat/tunda) dan siram.
+            // AI dipanggil sekali di sini; hasilnya dipakai untuk pupuk dan siram.
             IrrigationDurationResolver.Decision decision = decide(due);
             if (decision.skipsWatering()) {
                 postponeFertilization(due, today, now);
@@ -111,7 +108,7 @@ public class IrrigationScheduleRunner {
             }
             FertilizationCoordinator.Decision fertilizing = fertilizeFirst(due, today, now);
             if (fertilizing == FertilizationCoordinator.Decision.DEFERRED) {
-                // Lama siram yang sudah diputuskan ikut disimpan di baris WAITING untuk dipakai setelah aduk selesai.
+                // Lama siram ikut disimpan di baris WAITING untuk dipakai setelah aduk selesai.
                 record(due, today, now, decision, IrrigationSchedule.RunResult.WAITING, FERTILIZING,
                         "Fertilizing first; watering starts after mixing.", null, planned(decision));
                 log.info("Irrigation at {} waits for fertilization", HH_MM.format(due.time()));
@@ -127,27 +124,27 @@ public class IrrigationScheduleRunner {
         }
     }
 
-    /** Sesi siram yang ditunda pemupukan: dijalankan setelah aduk selesai (tanpa batas grace jam jadwal). */
+    /** Siram yang menunggu pemupukan, dijalankan setelah aduk selesai tanpa batas {@code grace}. */
     public void startAfterFertilization(Long scheduleId, LocalDate date, Instant now) {
         Optional<IrrigationScheduleService.Due> due = schedules.find(scheduleId);
         if (due.isEmpty()) {
             log.info("Watering schedule {} waiting for fertilization was deleted or disabled", scheduleId);
             return;
         }
-        // Lama siram diputuskan saat sesi menunggu (AI tidak dipanggil lagi); tanpa catatan = isian jadwal.
+        // Lama siram sudah diputuskan saat menunggu, jadi AI tidak dipanggil lagi; tanpa catatan = isian jadwal.
         IrrigationDurationResolver.Decision decision = schedules.planned(scheduleId, date)
                 .map(p -> new IrrigationDurationResolver.Decision(p.source(), p.seconds(), p.aiSeconds(), null, null))
                 .orElseGet(() -> IrrigationDurationResolver.manual(due.get()));
         start(due.get(), date, now, decision);
     }
 
-    /** Sesi siram yang ditunda pemupukan, tetapi backend mati terlalu lama: tidak dikejar. */
+    /** Siram yang menunggu pemupukan, tetapi backend mati terlalu lama: tidak dikejar. */
     public void missedAfterFertilization(Long scheduleId, LocalDate date, Instant now) {
         schedules.record(scheduleId, date, now, IrrigationSchedule.RunResult.MISSED, BACKEND_DOWN,
                 "Backend was not running while fertilizing; watering was not chased.", null);
     }
 
-    /** Pemupukan tidak boleh menggagalkan siram: error apa pun = siram seperti biasa. */
+    /** Error pemupukan tidak boleh menggagalkan siram. */
     private FertilizationCoordinator.Decision fertilizeFirst(IrrigationScheduleService.Due due, LocalDate today, Instant now) {
         try {
             return fertilization.beforeIrrigation(due.id(), today, now);
@@ -157,7 +154,7 @@ public class IrrigationScheduleRunner {
         }
     }
 
-    /** Mode AI: lama siram dari AI (atau cadangan). Mode MANUAL dan galat apa pun di sini = isian jadwal, siram tetap jalan. */
+    /** Lama siram dari AI atau isian jadwal; galat apa pun = isian jadwal. */
     private IrrigationDurationResolver.Decision decide(IrrigationScheduleService.Due due) {
         try {
             Integer max = schedules.pump().map(Actuator::getMaxRunSeconds).orElse(null);
@@ -168,7 +165,7 @@ public class IrrigationScheduleRunner {
         }
     }
 
-    /** Pupuk selalu ikut siram: tidak siram hari ini = pupuk yang jatuh tempo ditunda. Tidak boleh menggagalkan apa pun. */
+    /** Pupuk selalu ikut siram: tidak siram = pupuk ditunda. Galat di sini tidak menggagalkan apa pun. */
     private void postponeFertilization(IrrigationScheduleService.Due due, LocalDate today, Instant now) {
         try {
             fertilization.postponeForNoWater(due.id(), today, now);
@@ -177,15 +174,12 @@ public class IrrigationScheduleRunner {
         }
     }
 
-    /** Lama siram yang disimpan di baris WAITING; hanya mode AI (MANUAL selalu bisa dibaca ulang dari jadwal). */
+    /** Lama siram untuk baris WAITING; hanya mode AI, karena MANUAL bisa dibaca ulang dari jadwal. */
     private static Integer planned(IrrigationDurationResolver.Decision decision) {
         return decision.source() == IrrigationRun.DurationSource.MANUAL ? null : decision.seconds();
     }
 
-    /**
-     * Mencatat hasil sesi. Mode MANUAL memakai catatan lama (perilaku tidak berubah); mode AI menambah asal lama
-     * siram dan jawaban mentah AI.
-     */
+    /** Mencatat hasil sesi. Mode AI menambah asal lama siram dan jawaban mentah AI. */
     private void record(
             IrrigationScheduleService.Due due,
             LocalDate today,
@@ -231,7 +225,7 @@ public class IrrigationScheduleRunner {
         }
     }
 
-    /** Kode interlock bila ada (mis. BACKUP_POWER, FLOAT_LOW), selain itu kode error API. */
+    /** Kode interlock bila ada (mis. BACKUP_POWER), selain itu kode error API. */
     private static String reasonCode(ApiException ex) {
         Object interlock = ex.details().get("interlock");
         return interlock != null ? interlock.toString() : ex.errorCode().name();

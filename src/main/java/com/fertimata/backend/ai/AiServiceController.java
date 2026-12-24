@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-/** Endpoint layanan AI yang diteruskan backend: status, riwayat inferensi AI, dan deteksi YOLO. */
+/** Endpoint layanan AI yang diteruskan backend: status, riwayat, dan deteksi YOLO. */
 @RestController
 @RequestMapping("/api/ai")
 @Tag(name = "AI service", description = "Pass-through to the AI team's service (AI_SERVICE_URL)")
@@ -44,7 +44,7 @@ public class AiServiceController {
 
     private static final int MAX_PHOTOS = 10;
 
-    /** Indikator "AI berjalan" di aplikasi dipanggil berkala dari banyak layar; satu cek ke AI per jangka ini. */
+    /** Indikator status AI dipanggil dari banyak layar; cek ke AI cukup sekali per jangka ini. */
     static final Duration STATUS_CACHE = Duration.ofSeconds(15);
 
     private final AtomicReference<Status> lastStatus = new AtomicReference<>();

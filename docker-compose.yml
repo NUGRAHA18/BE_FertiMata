@@ -1,14 +1,11 @@
-# Local development stack: PostgreSQL, an MQTT broker and the backend.
+# Stack development lokal: PostgreSQL, broker MQTT, dan backend.
 #
-# The backend can also run entirely without this stack - set MQTT_ENABLED=false and point
-# DATABASE_URL at any PostgreSQL instance, including Supabase.
-#
-#   cp .env.example .env     # then fill in JWT_SECRET
+#   cp .env.example .env     # lalu isi JWT_SECRET
 #   docker compose up --build
 #
-# Values come from .env; nothing secret is written in this file.
+# Backend juga bisa jalan tanpa stack ini: isi MQTT_ENABLED=false dan arahkan DATABASE_URL ke PostgreSQL mana pun.
 
-# Same cap as deploy/: without it Docker's json-file logs grow without limit on a laptop left running.
+# Batas log yang sama dengan deploy/, supaya log Docker tidak tumbuh tanpa batas.
 x-logging: &default-logging
   driver: json-file
   options:
@@ -65,14 +62,14 @@ services:
       DATABASE_USERNAME: ${DATABASE_USERNAME:-fertimata}
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:-fertimata}
 
-      # Required. There is no default; set it in .env.
+      # Wajib diisi di .env; tidak ada nilai bawaan.
       JWT_SECRET: ${JWT_SECRET}
       JWT_ISSUER: ${JWT_ISSUER:-fertimata-backend}
 
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
       WEBSOCKET_ALLOWED_ORIGINS: ${WEBSOCKET_ALLOWED_ORIGINS:-http://localhost:3000}
 
-      # Web Push for alerts (off until VAPID keys are set; see .env.example).
+      # Web Push untuk peringatan; mati sampai kunci VAPID diisi (lihat .env.example).
       PUSH_ENABLED: ${PUSH_ENABLED:-false}
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
@@ -80,14 +77,14 @@ services:
       PUSH_MIN_SEVERITY: ${PUSH_MIN_SEVERITY:-CRITICAL}
       PUSH_TTL: ${PUSH_TTL:-24h}
 
-      # Set MQTT_ENABLED=true in .env to exercise the real broker instead of the loopback transport.
+      # Isi MQTT_ENABLED=true di .env untuk memakai broker asli, bukan loopback.
       MQTT_ENABLED: ${MQTT_ENABLED:-true}
       MQTT_BROKER_URL: tcp://mosquitto:1883
       MQTT_USERNAME: ${MQTT_USERNAME:-}
       MQTT_PASSWORD: ${MQTT_PASSWORD:-}
 
-      # Profile dev only. Set DEV_SIMULATOR_ENABLED=false when a real edge agent publishes to the
-      # broker, otherwise simulated readings mix with the edge's.
+      # Hanya profil dev. Isi DEV_SIMULATOR_ENABLED=false bila edge agent asli mengirim ke broker,
+      # supaya data simulasi tidak tercampur.
       DEV_SIMULATOR_ENABLED: ${DEV_SIMULATOR_ENABLED:-true}
       DEV_SIMULATOR_INTERVAL: ${DEV_SIMULATOR_INTERVAL:-30s}
 

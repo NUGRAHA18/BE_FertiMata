@@ -1,18 +1,16 @@
-# Production stack for the Jetson Orin Nano: frontend + backend behind one Caddy reverse proxy.
+# Stack produksi untuk Jetson Orin Nano: frontend + backend di belakang satu reverse proxy Caddy.
 #
-#   cp .env.example .env     # then fill in every required value
+#   cp .env.example .env     # lalu isi semua nilai wajib
 #   docker compose up -d --build
 #
-# Only Caddy publishes a port. The browser reaches the frontend and the API on the same origin
-# (/api, /ws), so no CORS is involved. Public HTTPS comes from the cloudflared service below (profile
-# "tunnel", the team's own Cloudflare account): Cloudflare terminates TLS and the tunnel forwards to
-# http://caddy:80. LAN clients can still open http://<jetson-ip> directly when the internet is down.
+# Hanya Caddy yang membuka port ke jaringan. Frontend dan API satu origin (/api, /ws), jadi tidak butuh CORS.
+# HTTPS publik lewat cloudflared (profil "tunnel"); saat internet mati, klien LAN tetap bisa membuka
+# http://<ip-jetson>.
 #
-# Relative paths resolve from this directory: ".." is this backend repository, and the frontend
-# repository is expected next to it (override with FRONTEND_CONTEXT).
+# Path relatif dihitung dari folder ini: ".." adalah repo backend, repo frontend ada di
+# sebelahnya (atau atur FRONTEND_CONTEXT).
 #
-# Container logs go to Docker's json-file driver on the Jetson's NVMe. Without a cap they grow without
-# bound, so every service rotates at 10 MB x 3 files. Application data lives in PostgreSQL, not in logs.
+# Log kontainer dibatasi 10 MB x 3 file per layanan supaya tidak memenuhi NVMe.
 
 x-logging: &default-logging
   driver: json-file
@@ -37,7 +35,7 @@ services:
       timeout: 5s
       retries: 5
     ports:
-      # Loopback only, for pgAdmin/psql over an SSH tunnel. Never reachable from the LAN or tailnet.
+      # Hanya loopback, untuk pgAdmin/psql lewat SSH tunnel. Tidak terjangkau dari LAN atau tailnet.
       - "127.0.0.1:${POSTGRES_HOST_PORT:-15432}:5432"
 
   mosquitto:
@@ -45,7 +43,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
     ports:
-      # Loopback only, for the edge agent running on the host. Never reachable from the LAN.
+      # Hanya loopback, untuk edge agent di host. Tidak terjangkau dari LAN.
       - "127.0.0.1:${MQTT_PORT:-1883}:1883"
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
@@ -63,13 +61,13 @@ services:
       mosquitto:
         condition: service_started
     environment:
-      # jetson = real hardware. dev = telemetry simulator + /api/dev tools, for work without hardware;
-      # never while the edge agent is publishing, or simulated and real data are mixed.
+      # jetson = hardware asli. dev = simulator + /api/dev, untuk kerja tanpa hardware; jangan dipakai saat edge agent
+      # mengirim data, supaya data simulasi dan asli tidak tercampur.
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-jetson}
       DEV_SIMULATOR_ENABLED: ${DEV_SIMULATOR_ENABLED:-false}
       DEV_SIMULATOR_INTERVAL: ${DEV_SIMULATOR_INTERVAL:-30s}
 
-      # Telemetry retention: bounds sensor_reading / telemetry_message growth (see .env.example).
+      # Retensi telemetri (lihat .env.example).
       TELEMETRY_RETENTION_ENABLED: ${TELEMETRY_RETENTION_ENABLED:-true}
       TELEMETRY_READINGS_MAX_AGE: ${TELEMETRY_READINGS_MAX_AGE:-30d}
       TELEMETRY_RAW_MESSAGES_MAX_AGE: ${TELEMETRY_RAW_MESSAGES_MAX_AGE:-7d}
@@ -83,11 +81,11 @@ services:
       JWT_ISSUER: ${JWT_ISSUER:-fertimata-backend}
       JWT_REFRESH_TOKEN_TTL_DAYS: ${JWT_REFRESH_TOKEN_TTL_DAYS:-7}
 
-      # Every origin a browser may open the dashboard from (tunnel hostname and LAN address).
+      # Semua origin pembuka dashboard (hostname tunnel dan alamat LAN).
       FRONTEND_URL: ${PUBLIC_ORIGINS:?PUBLIC_ORIGINS is required}
       WEBSOCKET_ALLOWED_ORIGINS: ${PUBLIC_ORIGINS:?PUBLIC_ORIGINS is required}
 
-      # Web Push for alerts (off until VAPID keys are set; needs HTTPS in the browser; see .env.example).
+      # Web Push untuk peringatan; mati sampai kunci VAPID diisi (lihat .env.example).
       PUSH_ENABLED: ${PUSH_ENABLED:-false}
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
@@ -99,7 +97,7 @@ services:
       MQTT_BROKER_URL: tcp://mosquitto:1883
       MQTT_USERNAME: ${MQTT_USERNAME:-}
       MQTT_PASSWORD: ${MQTT_PASSWORD:-}
-      # Topic templates; override in .env if the edge agent still uses another prefix.
+      # Template topik; ganti di .env bila edge agent memakai awalan lain.
       MQTT_TOPIC_TELEMETRY: ${MQTT_TOPIC_TELEMETRY:-fertimata/{deviceId}/telemetry}
       MQTT_TOPIC_STATUS: ${MQTT_TOPIC_STATUS:-fertimata/{deviceId}/status}
       MQTT_TOPIC_COMMAND: ${MQTT_TOPIC_COMMAND:-fertimata/{deviceId}/command}
@@ -111,13 +109,13 @@ services:
       BOOTSTRAP_OPERATOR_PASSWORD: ${BOOTSTRAP_OPERATOR_PASSWORD:?BOOTSTRAP_OPERATOR_PASSWORD is required}
       BOOTSTRAP_OPERATOR_FULL_NAME: ${BOOTSTRAP_OPERATOR_FULL_NAME:-Field Operator}
 
-      # Trolley photos written by the edge agent on the host, served read-only at /captures/**.
+      # Foto trolley dari edge agent di host, disajikan read-only di /captures/**.
       CAPTURES_DIR: /captures
 
-      # AI team's Flask service on the Jetson host: fertilization schedule and N/P/K dose. Watering duration is
-      # the schedule's own (backend decides). Empty = never called. If Flask listens on 127.0.0.1 only,
-      # host.docker.internal cannot reach it: run it on the docker bridge address or 0.0.0.0 behind the firewall.
-      # Firewall: `sudo bash deploy/firewall/ai-port.sh install` keeps port 5000 to the Jetson, Docker and Tailscale.
+      # Layanan AI (Flask) di host Jetson: jadwal pupuk dan dosis N/P/K. Kosong = tidak dipanggil.
+      # Flask harus mendengarkan di 0.0.0.0 atau alamat bridge Docker, karena
+      # host.docker.internal tidak menjangkau 127.0.0.1.
+      # Batasi port 5000 dengan `sudo bash deploy/firewall/ai-port.sh install`.
       AI_SERVICE_URL: ${AI_SERVICE_URL:-}
       AI_SERVICE_TIMEOUT: ${AI_SERVICE_TIMEOUT:-90s}
       FERTILIZATION_ENABLED: ${FERTILIZATION_ENABLED:-true}
@@ -129,19 +127,18 @@ services:
       LOG_LEVEL_APP: ${LOG_LEVEL_APP:-INFO}
       JAVA_OPTS: -XX:MaxRAMPercentage=75.0
     volumes:
-      # The edge agent's camera.root (WorkingDirectory /var/lib/fertimata + data/citra). Read-only: the
-      # backend never writes or deletes photos.
+      # camera.root edge agent (/var/lib/fertimata + data/citra). Read-only: backend tidak menulis atau menghapus foto.
       - ${CAPTURES_HOST_DIR:-/var/lib/fertimata/data/citra}:/captures:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    # The 8 GB are shared with inference; the JVM heap follows this limit.
+    # 8 GB dibagi dengan inferensi; heap JVM mengikuti batas ini.
     mem_limit: ${BACKEND_MEM_LIMIT:-1g}
 
   frontend:
     build:
       context: ${FRONTEND_CONTEXT:-../../FE_FeriMata}
       args:
-        # Empty base URL: the browser calls /api and /ws on whatever host served the page.
+        # Base URL kosong: browser memanggil /api dan /ws di host yang menyajikan halaman.
         NEXT_PUBLIC_API_BASE_URL: ""
         NEXT_PUBLIC_SITE_NAME: ${SITE_NAME:-FertiMata}
         NEXT_PUBLIC_SITE_LOCATION: ${SITE_LOCATION:-}
@@ -161,20 +158,16 @@ services:
       - backend
       - frontend
     ports:
-      # All interfaces, for LAN and Tailscale clients. The cloudflared service reaches caddy:80 on the
-      # compose network and does not need this port.
+      # Semua interface, untuk klien LAN dan Tailscale. cloudflared memakai caddy:80 lewat jaringan compose.
       - "${HTTP_PORT:-80}:80"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
 
-  # Public HTTPS for the dashboard through Cloudflare Tunnel (no inbound port, works behind the campus
-  # NAT). The tunnel for fertimata.my.id is locally managed (created with `cloudflared tunnel create`,
-  # no Zero Trust dashboard), so the origin is given here with --url; a remotely managed tunnel whose
-  # public hostname points at http://caddy:80 also works with this command. Started only with
-  # COMPOSE_PROFILES=tunnel and a token in .env. This is separate from any cloudflared already
-  # installed on the host for SSH.
+  # HTTPS publik lewat Cloudflare Tunnel: tanpa port masuk, bisa di balik NAT kampus. Tunnel fertimata.my.id dikelola
+  # lokal (`cloudflared tunnel create`), jadi origin diberikan lewat --url. Hanya jalan bila COMPOSE_PROFILES berisi
+  # tunnel dan token diisi. Terpisah dari cloudflared di host yang dipakai untuk SSH.
   cloudflared:
     image: cloudflare/cloudflared:latest
     profiles: ["tunnel"]
@@ -184,14 +177,14 @@ services:
       - caddy
     command: tunnel --no-autoupdate run --url http://caddy:80
     environment:
-      # Not ":?" here: compose interpolates every service, so that would break LAN-only deployments.
-      # An empty token makes cloudflared exit with an error in its own logs.
+      # Bukan ":?" karena compose memeriksa semua layanan, sehingga deployment LAN saja ikut gagal.
+      # Token kosong membuat cloudflared berhenti dengan error di log-nya sendiri.
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
     mem_limit: 128m
 
-  # SEMENTARA (masa transisi domain, mulai 27 Nov 2026): tunnel lama fertimata.myappsstack.site tetap
-  # hidup supaya pengguna sempat pindah ke fertimata.my.id. Aktif dengan COMPOSE_PROFILES=tunnel,tunnel-legacy.
-  # Hapus layanan ini, profilnya, dan CLOUDFLARE_TUNNEL_TOKEN_LEGACY setelah semua pengguna pindah.
+  # SEMENTARA (transisi domain, mulai 27 Nov 2026): tunnel lama fertimata.myappsstack.site, aktif dengan
+  # COMPOSE_PROFILES=tunnel,tunnel-legacy. Setelah semua pengguna pindah ke fertimata.my.id, hapus layanan ini,
+  # profilnya, dan CLOUDFLARE_TUNNEL_TOKEN_LEGACY.
   cloudflared-legacy:
     image: cloudflare/cloudflared:latest
     profiles: ["tunnel-legacy"]

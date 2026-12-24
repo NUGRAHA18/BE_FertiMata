@@ -3,8 +3,8 @@ package com.fertimata.backend.mqtt.payload;
 import java.time.Instant;
 import java.util.Map;
 
-/** Wire command: names an actuator and an intent, no GPIO/driver hints. The device must discard it after
- * {@code expiresAt} (e.g. delivered late after reconnect); null when no TTL is configured. */
+/** Perintah ke alat: kode aktuator dan maksudnya, tanpa detail GPIO/driver. Alat harus membuangnya setelah
+ * {@code expiresAt} (mis. tersambung lagi terlambat); null bila TTL tidak diatur. */
 public record ActuatorCommandPayload(
         String commandUid,
         String deviceId,

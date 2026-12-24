@@ -3,19 +3,16 @@ package com.fertimata.backend.fertilization;
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/**
- * Pemupukan otomatis (keputusan 2 Nov 2026). Jarak hari dan dosis dari layanan AI; backend hanya menjalankan.
+/** Pemupukan otomatis (keputusan 2 Nov 2026).
  *
- * @param enabled false = sesi siram tidak pernah didahului pemupukan
- * @param checkInterval seberapa sering langkah berikutnya (pompa P, K, selesai aduk) diperiksa
+ * @param enabled false = siram tidak pernah didahului pemupukan
+ * @param checkInterval seberapa sering langkah berikutnya diperiksa
  * @param mixSeconds lama aduk setelah pompa K selesai
  * @param pumpGap jeda antar pompa dosing (N -> P -> K)
- * @param settle jeda setelah aduk selesai sebelum pompa siram, agar edge sempat melaporkan pompa aduk OFF
- *     (aturan keselamatan menolak pompa siram selama pompa aduk ON)
- * @param stepTimeout batas menunggu ACK dan laporan OFF pompa sebelumnya sebelum dosing dihentikan
+ * @param settle jeda setelah aduk, supaya edge sempat melapor OFF (pompa siram ditolak selama aduk ON)
+ * @param stepTimeout batas menunggu ACK dan laporan OFF sebelum dosing dihentikan
  * @param grace langkah yang terlambat lebih dari ini (backend mati) tidak dikejar
- * @param postponeAlertDays pupuk tertunda (AI menilai tidak perlu siram) sebanyak ini hari berturut-turut = peringatan INFO
- */
+ * @param postponeAlertDays pupuk tertunda sebanyak ini hari berturut-turut = alert INFO */
 @ConfigurationProperties(prefix = "app.fertilization")
 public record FertilizationProperties(
         Boolean enabled,

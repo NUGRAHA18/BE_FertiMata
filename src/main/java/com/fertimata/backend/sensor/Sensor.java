@@ -15,7 +15,8 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Measurement channel of a device. Kinds are data ({@link #type}, {@link #metricKey}), so a new sensor needs no migration. */
+/** Satu kanal ukur pada device. Jenisnya berupa data ({@link #type}, {@link #metricKey}),
+ * jadi sensor baru tidak butuh migrasi. */
 @Entity
 @Table(
         name = "sensor",
@@ -32,29 +33,29 @@ public class Sensor extends AuditedEntity {
     @JoinColumn(name = "device_id", nullable = false)
     private Device device;
 
-    /** Asset identifier for operators, unique within a device. */
+    /** Kode untuk operator, unik dalam satu device. */
     @Column(nullable = false, length = 64)
     private String code;
 
-    /** Key in the telemetry payload (e.g. {@code temperature}); separate from {@link #code}, they change for different reasons. */
+    /** Kunci di payload telemetri (mis. {@code temperature}); terpisah dari {@link #code}. */
     @Column(name = "metric_key", nullable = false, length = 64)
     private String metricKey;
 
     @Column(nullable = false, length = 128)
     private String name;
 
-    /** Sensor kind, e.g. {@code TEMPERATURE}. TODO(hardware): free text until the sensor catalogue is frozen. */
+    /** Jenis sensor, mis. {@code TEMPERATURE}. TODO(hardware): teks bebas sampai katalog sensor final. */
     @Column(length = 64)
     private String type;
 
-    /** Unit of the values this sensor produces, for example {@code C} or {@code mS/cm}. */
+    /** Satuan nilai, mis. {@code C} atau {@code mS/cm}. */
     @Column(length = 32)
     private String unit;
 
     @Column(nullable = false)
     private boolean enabled = true;
 
-    /** Auto-created from an unknown metric; starts disabled so data is kept but hidden until an operator reviews it. */
+    /** Dibuat otomatis dari metrik tak dikenal; nonaktif sampai ditinjau operator, datanya tetap disimpan. */
     @Column(name = "auto_registered", nullable = false)
     private boolean autoRegistered = false;
 

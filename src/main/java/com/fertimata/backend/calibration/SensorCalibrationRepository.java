@@ -10,7 +10,7 @@ public interface SensorCalibrationRepository extends JpaRepository<SensorCalibra
 
     List<SensorCalibration> findBySensorIdOrderByValidFromDesc(Long sensorId);
 
-    /** Semua kalibrasi untuk sekumpulan sensor; dipakai untuk mengoreksi satu halaman pembacaan sekaligus. */
+    /** Untuk mengoreksi satu halaman bacaan sekaligus. */
     List<SensorCalibration> findBySensorIdInOrderByValidFromDesc(Collection<Long> sensorIds);
 
     Optional<SensorCalibration> findFirstBySensorIdAndValidFromLessThanEqualOrderByValidFromDesc(

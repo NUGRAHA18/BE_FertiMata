@@ -8,8 +8,8 @@ import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBr
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
-/** STOMP-over-WebSocket with the in-memory broker, enough for one instance; scaling out needs a broker relay
- * (see docs/architecture.md). */
+/** STOMP dengan broker di memori, cukup untuk satu instance; lebih dari satu butuh broker relay
+ * (lihat docs/architecture-be.md). */
 @Configuration
 @EnableWebSocketMessageBroker
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {

@@ -5,10 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/**
- * Pengaturan kalibrasi (Protokol-Data.md §7-§8). {@code readingMaxAge}: umur maksimum pembacaan untuk mengisi otomatis
- * sampel lab, uji drift, atau tegangan bus kalibrasi pompa.
- */
+/** Pengaturan kalibrasi (Protokol-Data.md §7-§8). {@code readingMaxAge}: umur maksimum bacaan untuk isian otomatis. */
 @ConfigurationProperties(prefix = "app.calibration")
 public record CalibrationProperties(
         Duration readingMaxAge, String voltageMetricKey, DriftCheck driftCheck, Pump pump, Reminders reminders) {
@@ -21,10 +18,8 @@ public record CalibrationProperties(
         reminders = reminders == null ? new Reminders(null, null, null) : reminders;
     }
 
-    /**
-     * Sensor yang diberi pengingat uji drift (probe EC/pH); {@code maxAge} antar uji, Protokol §7: mingguan. Kosong =
-     * tanpa pengingat (bawaan sejak 3 Nov 2026: kalibrasi sensor tidak dipakai petani).
-     */
+    /** Sensor yang diingatkan uji drift; {@code maxAge} = jarak antar uji (§7: mingguan). Kosong = tanpa pengingat
+     * (bawaan sejak 3 Nov 2026: kalibrasi sensor tidak dipakai petani). */
     public record DriftCheck(List<String> metricKeys, Duration maxAge) {
         public DriftCheck {
             metricKeys = metricKeys == null ? List.of() : List.copyOf(metricKeys);
@@ -32,10 +27,8 @@ public record CalibrationProperties(
         }
     }
 
-    /**
-     * Tipe pompa yang dikalibrasi; {@code maxAge} Protokol §8: bulanan; {@code minTrials} Protokol §8: 3 ulangan;
-     * {@code reminderSnooze}: pengingat yang sudah ditandai ditangani tidak dimunculkan lagi selama ini.
-     */
+    /** Tipe pompa yang dikalibrasi. §8: {@code maxAge} bulanan, {@code minTrials} 3 ulangan.
+     * {@code reminderSnooze}: jeda sebelum pengingat yang sudah ditangani muncul lagi. */
     public record Pump(List<String> types, Duration maxAge, Integer minTrials, Duration reminderSnooze) {
         public Pump {
             reminderSnooze = reminderSnooze == null ? Duration.ofDays(7) : reminderSnooze;
@@ -51,7 +44,7 @@ public record CalibrationProperties(
         }
     }
 
-    /** Jadwal {@link CalibrationReminderJob}; dibaca langsung oleh anotasi {@code @Scheduled}. */
+    /** Jadwal {@link CalibrationReminderJob}, dibaca langsung oleh {@code @Scheduled}. */
     public record Reminders(Boolean enabled, Duration interval, Duration initialDelay) {
         public Reminders {
             enabled = enabled == null || enabled;

@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.function.Function;
 import org.springframework.data.domain.Page;
 
-/** Paginated result; Spring's {@code Page} JSON is not exposed, so it never leaks into the frontend contract. */
+/** Hasil per halaman; bentuk JSON {@code Page} milik Spring sengaja tidak dibuka ke frontend. */
 @Schema(name = "PageResponse", description = "A page of results")
 public record PageResponse<T>(
         List<T> content, int page, int size, long totalElements, int totalPages, boolean last) {
@@ -20,7 +20,7 @@ public record PageResponse<T>(
                 page.isLast());
     }
 
-    /** Untuk pemetaan yang bekerja per halaman (mis. butuh satu query tambahan untuk seluruh isi halaman). */
+    /** Untuk pemetaan satu halaman sekaligus (mis. butuh satu query tambahan). */
     public static <T> PageResponse<T> of(Page<?> page, List<T> content) {
         return new PageResponse<>(
                 content, page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages(), page.isLast());

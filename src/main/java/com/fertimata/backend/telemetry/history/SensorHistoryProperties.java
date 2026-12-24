@@ -6,10 +6,8 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-/**
- * Ringkasan per jam dan grafik. {@code rollupLookback} (menurut received_at) harus > {@code rollupInterval} agar kiriman
- * tidak terlewat; {@code targetPoints} dipakai bila klien tidak memilih interval, {@code maxPoints} batas atas.
- */
+/** Ringkasan per jam dan grafik. {@code rollupLookback} harus > {@code rollupInterval} supaya kiriman tidak terlewat.
+ * {@code targetPoints} dipakai bila klien tidak memilih interval; {@code maxPoints} batas atas. */
 @Validated
 @ConfigurationProperties(prefix = "app.telemetry.history")
 public record SensorHistoryProperties(

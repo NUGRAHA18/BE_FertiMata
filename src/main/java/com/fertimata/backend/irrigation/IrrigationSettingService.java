@@ -14,10 +14,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/**
- * Mode lama siram: MANUAL (bawaan; durasi isian di jadwal) atau AI (dihitung AI tiap sesi siram, jam tetap dari jadwal).
- * Mode AI hanya boleh dipilih saat AI siap; saat jalan, AI yang gagal tetap aman karena ada durasi cadangan.
- */
+/** Mode lama siram: MANUAL (bawaan) atau AI. Mode AI hanya bisa dipilih saat AI siap; bila nanti AI gagal,
+ * ada durasi cadangan dari jadwal. */
 @Service
 public class IrrigationSettingService {
 
@@ -47,7 +45,7 @@ public class IrrigationSettingService {
         return repository.findFirstByOrderByIdAsc().map(IrrigationSetting::getMode).orElse(IrrigationSetting.Mode.MANUAL);
     }
 
-    /** Mode sekarang beserta kesiapan AI (memanggil {@code /health} AI, jadi tidak di dalam transaksi). */
+    /** Mode sekarang dan kesiapan AI. Tidak di dalam transaksi karena memanggil {@code /health} AI. */
     public IrrigationModeResponse current() {
         return response(repository.findFirstByOrderByIdAsc().orElse(null), notReadyCodes());
     }

@@ -24,7 +24,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Sensor registry and queries; a sensor is a row, so a new kind (pH, EC, NPK...) is a data change. */
+/** Daftar sensor dan bacaannya; sensor adalah baris data, jadi jenis baru tidak butuh perubahan kode. */
 @Service
 public class SensorService {
 
@@ -125,7 +125,7 @@ public class SensorService {
         }
         if (request.enabled() != null) {
             sensor.setEnabled(request.enabled());
-            // Once an operator has reviewed it, it is no longer an unreviewed automatic row.
+            // Sudah ditinjau operator, jadi bukan lagi baris otomatis.
             if (request.enabled()) {
                 sensor.setAutoRegistered(false);
             }
@@ -133,7 +133,8 @@ public class SensorService {
         return publishUpdated(sensor);
     }
 
-    /** Maps a metric to its sensor; unknown ones get a disabled placeholder or are reported unmapped (config). Nothing invented. */
+    /** Mencari sensor untuk satu metrik. Yang tak dikenal dibuat nonaktif atau
+     * dianggap tidak terpetakan (konfigurasi). */
     @Transactional
     public Optional<Sensor> resolveForMetric(Device device, String metricKey) {
         Optional<Sensor> existing = sensorRepository.findByDeviceIdAndMetricKey(device.getId(), metricKey);
@@ -144,7 +145,7 @@ public class SensorService {
             return Optional.empty();
         }
         if (sensorRepository.findByDeviceIdAndCode(device.getId(), metricKey).isPresent()) {
-            // A sensor already owns this code under a different metric key; do not shadow it.
+            // Kode ini sudah dipakai sensor lain dengan metric key berbeda; jangan ditimpa.
             log.warn(
                     "Cannot auto-register metric {} on device {}: the code is already taken",
                     metricKey,
@@ -158,7 +159,7 @@ public class SensorService {
         sensor.setDescription("Auto-registered from telemetry; review name, type and unit before enabling");
         Sensor saved = sensorRepository.save(sensor);
         log.info("Auto-registered sensor for unknown metric {} on device {}", metricKey, device.getDeviceCode());
-        // Muncul di daftar sensor admin sebagai baris yang perlu ditinjau, meski belum di dashboard.
+        // Muncul di daftar sensor untuk ditinjau, walau belum tampil di dashboard.
         publishUpdated(saved);
         return Optional.of(saved);
     }
@@ -182,12 +183,12 @@ public class SensorService {
         }
         Page<SensorReading> page = sensorReadingRepository.findBySensorIdAndRecordedAtBetweenOrderByRecordedAtDesc(
                 sensorId, start, end, pageable);
-        // Dikoreksi per halaman, bukan per baris: kovariat satu halaman diambil dengan satu query.
+        // Dikoreksi per halaman supaya kovariat cukup diambil dengan satu query.
         List<SensorReadingResponse> content = readingCalibrator.toResponses(page.getContent());
         return PageResponse.of(page, content);
     }
 
-    /** Latest value of every sensor, in one query, for the dashboard. */
+    /** Nilai terbaru semua sensor dalam satu query, untuk dashboard. */
     @Transactional(readOnly = true)
     public List<SensorReadingResponse> latestPerSensor() {
         return readingCalibrator.toResponses(sensorReadingRepository.findLatestPerSensor());
@@ -203,14 +204,14 @@ public class SensorService {
         return sensorRepository.count();
     }
 
-    /** Operator lain yang sedang membuka dashboard langsung melihat perubahan tanpa reload. */
+    /** Dashboard operator lain ikut berubah tanpa reload. */
     private SensorResponse publishUpdated(Sensor sensor) {
         SensorResponse response = SensorResponse.from(sensor);
         realtimeEventPublisher.publish(RealtimeEventType.SENSOR_UPDATED, response);
         return response;
     }
 
-    /** Exposed for the ingestion pipeline, which already holds a managed reading. */
+    /** Untuk proses ingest, yang sudah memegang entity bacaannya. */
     public SensorReadingResponse toResponse(SensorReading reading) {
         return readingCalibrator.toResponse(reading);
     }

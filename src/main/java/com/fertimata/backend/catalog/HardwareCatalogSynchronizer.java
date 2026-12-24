@@ -15,10 +15,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/**
- * Creates missing catalog rows at startup. Create-only: existing rows (operator edits) are never modified or deleted.
- * Runs at bean init so it beats MQTT/simulator auto-registering a device under a placeholder name.
- */
+/** Membuat baris katalog yang belum ada saat startup; baris lama tidak diubah atau dihapus.
+ * Jalan saat inisialisasi bean supaya mendahului auto-register dari MQTT/simulator. */
 @Component
 @ConditionalOnProperty(prefix = "app.catalog", name = "enabled", havingValue = "true")
 public class HardwareCatalogSynchronizer {
@@ -62,7 +60,7 @@ public class HardwareCatalogSynchronizer {
                     result.sensors(),
                     result.actuators());
         } catch (RuntimeException ex) {
-            // A catalog mistake must be loud, but it must not keep the operator console from starting.
+            // Katalog salah harus terlihat jelas di log, tetapi tidak boleh mencegah aplikasi jalan.
             log.error("Hardware catalog {} could not be applied: {}", label(), ex.getMessage(), ex);
         }
     }
@@ -103,7 +101,7 @@ public class HardwareCatalogSynchronizer {
             return false;
         }
         if (sensorRepository.findByDeviceIdAndMetricKey(device.getId(), entry.metricKey()).isPresent()) {
-            // Usually an auto-registered placeholder that arrived first; left for the operator to review.
+            // Biasanya placeholder auto-register yang datang lebih dulu; dibiarkan untuk ditinjau operator.
             log.warn(
                     "Catalog sensor {} on {} not created: metric key {} is already mapped",
                     entry.code(),

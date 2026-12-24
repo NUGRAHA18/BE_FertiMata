@@ -7,17 +7,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
 
-/** OLS koreksi sensor vs lab (Protokol-Data.md §7 langkah 3-4); prediktor sedikit, jadi eliminasi Gauss cukup. */
+/** OLS koreksi sensor vs lab (Protokol-Data.md §7 langkah 3-4); prediktor sedikit, jadi cukup eliminasi Gauss. */
 public final class RegressionFitter {
 
     private static final double SINGULAR_EPSILON = 1e-12;
 
     private RegressionFitter() {}
 
-    /** Satu sampel: nilai mentah sensor, nilai lab, dan nilai kovariat (metricKey -> nilai). */
+    /** Nilai mentah sensor, nilai lab, dan kovariat (metricKey -> nilai). */
     public record Point(double raw, double lab, Map<String, Double> covariates) {}
 
-    /** Statistik kesesuaian; Bland-Altman: bias = rata-rata (prediksi − lab), batas kesesuaian = bias ± 1,96 SD. */
+    /** Statistik kesesuaian. Bland-Altman: bias = rata-rata (prediksi − lab), batas = bias ± 1,96 SD. */
     public record Fit(
             CalibrationModel model,
             int sampleCount,
@@ -66,7 +66,7 @@ public final class RegressionFitter {
         return evaluate(model, usable);
     }
 
-    /** Statistik kesesuaian sebuah model terhadap sampel; dipakai juga untuk model yang dimasukkan manual. */
+    /** Statistik model terhadap sampel; dipakai juga untuk model yang dimasukkan manual. */
     public static Fit evaluate(CalibrationModel model, List<Point> points) {
         List<double[]> pairs = new ArrayList<>();
         for (Point p : points) {
@@ -122,7 +122,7 @@ public final class RegressionFitter {
             m[i][n] = b[i];
             scale = Math.max(scale, Math.abs(a[i][i]));
         }
-        // Relatif terhadap besar matriks: EC dalam uS/cm membuat entri XᵀX berorde 10^7.
+        // Relatif terhadap besar matriks: EC dalam uS/cm membuat entri XᵀX sekitar 10^7.
         double threshold = Math.max(scale, 1) * SINGULAR_EPSILON;
         for (int col = 0; col < n; col++) {
             int pivot = col;

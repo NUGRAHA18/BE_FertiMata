@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** HST dan fase hari ini dari satu tanggal tanam; satu siklus ACTIVE tersembunyi, diubah hanya lewat {@link #setSowingDate}. */
+/** HST dan fase hari ini dari satu tanggal tanam. Siklus ACTIVE hanya diubah lewat {@link #setSowingDate}. */
 @Service
 public class CultivationService {
 
@@ -45,7 +45,7 @@ public class CultivationService {
         return cycleRepository.findFirstByStatus(CycleStatus.ACTIVE);
     }
 
-    /** Keadaan hari ini; kosong bila tanggal tanam pindah belum diisi. */
+    /** Keadaan hari ini; kosong bila tanggal tanam belum diisi. */
     @Transactional(readOnly = true)
     public Optional<CycleStatusResponse> activeStatus() {
         return activeCycle().map(this::status);
@@ -60,7 +60,7 @@ public class CultivationService {
         return properties.zone();
     }
 
-    /** Satu-satunya pengaturan budidaya: tanggal tanam. Memperbarui siklus aktif atau membuatnya dengan template fase bawaan. */
+    /** Mengubah tanggal tanam siklus aktif, atau membuat siklus baru dengan fase bawaan. */
     @Transactional
     public CycleStatusResponse setSowingDate(LocalDate sowingDate) {
         PlantingCycle cycle = activeCycle().orElseGet(() -> {
@@ -79,7 +79,7 @@ public class CultivationService {
         return status(cycle);
     }
 
-    /** Mengosongkan tanggal tanam saat tanaman terakhir dihapus (siklus selesai, riwayat tetap); true bila ada yang dikosongkan. */
+    /** Mengosongkan tanggal tanam saat tanaman terakhir dihapus; riwayat tetap. True bila ada yang dikosongkan. */
     @Transactional
     public boolean resetSowingDate() {
         return activeCycle().map(cycle -> {
@@ -121,7 +121,7 @@ public class CultivationService {
         return phases;
     }
 
-    /** Validasi kode unik, rentang HST, dan tanpa tumpang tindih; mengembalikan salinan terurut HST awal. */
+    /** Memeriksa kode unik, rentang HST, dan tumpang tindih; mengembalikan salinan urut HST awal. */
     static List<GrowthPhase> validatePhases(List<GrowthPhase> phases) {
         List<GrowthPhase> sorted = new ArrayList<>(phases);
         sorted.sort(Comparator.comparingInt(GrowthPhase::getStartHst));

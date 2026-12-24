@@ -1,20 +1,16 @@
-# FERTIMATA Rev A - katalog hardware dan kebijakan interlock.
+# FertiMata Rev A - katalog hardware dan kebijakan interlock.
 # Sumber: docs/Arsitektur-Sistem.md Revisi A (21 Oktober 2026).
 #
-# Berkas ini adalah SATU-SATUNYA tempat backend kenal revisi hardware ini. Kalo ada revisi beda,
-# atau perbaikan pas part-nya nyampe, tinggal edit di sini (atau bikin salinan yang ditunjuk sama
-# HARDWARE_CATALOG_LOCATION) — gak perlu ubah kode Java sama sekali.
+# Satu-satunya tempat backend mengenal revisi hardware ini. Untuk revisi lain, ubah file ini atau buat salinan yang
+# ditunjuk HARDWARE_CATALOG_LOCATION; kode Java tidak perlu diubah.
 #
-# Berkas ini BUKAN: peta wiring (pemasangan kabel). Alamat Modbus, channel relay, dan pin GPIO di bawah
-# `metadata` cuma salinan informasi buat operator console. Edge agent di Jetson yang megang
-# peta alamat utamanya (fertimata.yaml, Arsitektur-Sistem.md §11).
+# Ini BUKAN acuan pengkabelan. Alamat Modbus, kanal relay, dan pin GPIO di `metadata` hanya info untuk operator;
+# acuannya ada di edge agent (fertimata.yaml, Arsitektur-Sistem.md §11).
 #
-# Kode device ngikutin fault domain, jadi console bisa ngebedain "kabel I/O remote putus" sama
-# "Jetson-nya mati/down": tiap device bakal jalan OFFLINE sendiri-sendiri pas edge agent gak dapet respon lagi.
+# Device dipisah per sumber gangguan supaya "kabel I/O putus" bisa dibedakan dari "Jetson mati".
 #
-# Sync sifatnya create-only: baris yang udah ada gak bakal pernah berubah cuma gara-gara restart. Edit baris itu
-# lewat API (PATCH /api/sensors/{id}, PATCH /api/actuators/{id}) sebagai gantinya. Database yang dibuat dari
-# katalog versi 17 September diselaraskan oleh migrasi V6__fertimata_rev_a_final.sql.
+# Sync hanya membuat baris baru. Ubah baris yang ada lewat API (PATCH /api/sensors/{id}, PATCH
+# /api/actuators/{id}) atau migrasi.
 
 app:
   catalog:
@@ -60,11 +56,9 @@ app:
             type: TEMPERATURE
             unit: C
             description: Panel tanpa fan; Jetson hanya aman pada suhu lingkungan 0-35 C.
-        # Aktuator VIRTUAL (keputusan D2): satu perintah memicu urutan yang dijalankan edge agent, karena
-        # langkahnya cepat dan harus tetap aman walau backend mati. Relay mentah di PANEL-01 tetap ada
-        # untuk servis manual. Tanpa max-run-seconds: batas waktunya dijaga edge (patroli kira-kira 3 menit).
-        # Edge mengirim ACK saat urutan DIMULAI (state ON), lalu state OFF di pesan status saat selesai atau
-        # batal; hasilnya dilaporkan lewat alert INFO/WARNING.
+        # Aktuator VIRTUAL (keputusan D2): satu perintah memicu urutan di edge, supaya tetap aman walau backend mati.
+        # Relay mentah di PANEL-01 tetap ada untuk servis. Tanpa max-run-seconds karena batas waktunya dijaga edge.
+        # ACK dikirim saat urutan DIMULAI (ON); OFF saat selesai atau batal, hasilnya lewat alert INFO/WARNING.
         actuators:
           - code: TROLLEY-PATROL
             name: Patroli kamera
@@ -169,17 +163,17 @@ app:
         metadata:
           bus: RS485 /dev/rs485 9600 8N1
         sensors:
-          # Soil 7-in-1 dari SimonKori (address 1). Satu-satunya sensor tanah; key soil_a.* dipertahankan supaya
-          # riwayat dan plant.plot_code = A tetap nyambung. Register dan baud bawaan belum terverifikasi.
+          # Sensor tanah 7-in-1 (alamat 1). Key soil_a.* dipertahankan supaya riwayat tetap tersambung.
+          # Register dan baud bawaan belum terverifikasi.
           - { code: SOIL-A-MOISTURE, metric-key: soil_a.moisture, name: Kelembapan tanah, type: SOIL_MOISTURE, unit: "%", metadata: { modbusAddress: "1" } }
           - { code: SOIL-A-TEMP, metric-key: soil_a.temperature, name: Suhu tanah, type: SOIL_TEMPERATURE, unit: C, metadata: { modbusAddress: "1" } }
-          # mS/cm, satuan yang dipakai fuzzy AI; edge membagi nilai register (µS/cm) dengan 1000.
+          # mS/cm seperti fuzzy AI; edge membagi nilai register (µS/cm) dengan 1000.
           - { code: SOIL-A-EC, metric-key: soil_a.ec, name: EC tanah, type: SOIL_EC, unit: mS/cm, metadata: { modbusAddress: "1" } }
           - { code: SOIL-A-PH, metric-key: soil_a.ph, name: pH tanah, type: SOIL_PH, unit: pH, metadata: { modbusAddress: "1" } }
           - { code: SOIL-A-N, metric-key: soil_a.nitrogen, name: N tanah, type: SOIL_NITROGEN, unit: mg/kg, metadata: { modbusAddress: "1" } }
           - { code: SOIL-A-P, metric-key: soil_a.phosphorus, name: P tanah, type: SOIL_PHOSPHORUS, unit: mg/kg, metadata: { modbusAddress: "1" } }
           - { code: SOIL-A-K, metric-key: soil_a.potassium, name: K tanah, type: SOIL_POTASSIUM, unit: mg/kg, metadata: { modbusAddress: "1" } }
-          # Air (address 3) and light (address 4).
+          # Udara (alamat 3) dan cahaya (alamat 4).
           - { code: AIR-TEMP, metric-key: air.temperature, name: Suhu udara greenhouse, type: AIR_TEMPERATURE, unit: C, metadata: { modbusAddress: "3", model: SHT40 XY-MD02 } }
           - { code: AIR-HUMIDITY, metric-key: air.humidity, name: Kelembapan udara greenhouse, type: AIR_HUMIDITY, unit: "%RH", metadata: { modbusAddress: "3", model: SHT40 XY-MD02 } }
           - code: LIGHT
@@ -212,56 +206,50 @@ app:
               modbusAddress: "21"
               channel: IN1
         actuators:
-          # 150 s = batas atas keluaran fuzzy pupuk AI (durasi_n/p/k 0-150 s).
+          # 150 s = batas atas keluaran fuzzy pupuk AI.
           - { code: DOSING-N, name: Pompa pupuk N (Calnit), type: DOSING_PUMP, max-run-seconds: 150, description: "Debit dikalibrasi pada tegangan PLN normal.", metadata: { modbusAddress: "21", channel: R0 } }
           - { code: DOSING-P, name: Pompa pupuk P (MKP), type: DOSING_PUMP, max-run-seconds: 150, description: "Debit dikalibrasi pada tegangan PLN normal.", metadata: { modbusAddress: "21", channel: R1 } }
           - { code: DOSING-K, name: Pompa pupuk K (SOP), type: DOSING_PUMP, max-run-seconds: 150, description: "Debit dikalibrasi pada tegangan PLN normal.", metadata: { modbusAddress: "21", channel: R2 } }
           - { code: STIRRER, name: Pengaduk drum pupuk, type: STIRRER, max-run-seconds: 600, description: "BLDC 24 V 22 W, menyala selama dosing + waktu aduk.", metadata: { modbusAddress: "21", channel: R4 } }
           - { code: EC-POWER, name: Daya papan EC, type: SENSOR_POWER, description: "Harus OFF saat membaca pH. Diurutkan oleh edge agent.", metadata: { modbusAddress: "21", channel: R5 } }
-          # Campur pupuk otomatis dan jadwal siram/dosing adalah layanan terpisah tim AI (keputusan 28 Okt 2026).
-          # Layanan itu memakai pompa di atas lewat POST /api/actuators/{id}/commands (ON + durationSeconds),
-          # jadi interlock backend tetap berlaku. DOSING-LOOP dan metrik dosing.* dinonaktifkan di V9.
+          # DOSING-LOOP dan metrik dosing.* dinonaktifkan di V9; pompa di atas dijalankan lewat perintah biasa
+          # (ON + durationSeconds), jadi interlock backend tetap berlaku.
 
   power:
-    # Values the edge agent reports in the status message's powerSource field. Anything else counts as
-    # backup power - including UNKNOWN. Edge agent: PZEM 30 diam sementara relay 20 menjawab = BATTERY;
-    # keduanya diam = gangguan bus (UNKNOWN), bukan padam.
+    # Nilai powerSource yang dianggap normal; selain itu dianggap daya cadangan, termasuk UNKNOWN.
+    # Edge: PZEM 30 diam tetapi relay 20 menjawab = BATTERY; keduanya diam = gangguan bus (UNKNOWN).
     normal-sources: [MAINS]
 
   actuator:
     safety:
-      # Quoted on purpose: unquoted ON is the boolean true in YAML 1.1 and would bind as "TRUE".
-      # START/HOME/GOTO_STATION menyalakan aktuator virtual. STOP dan OFF bukan
-      # perintah aktivasi, jadi TIDAK PERNAH diblokir interlock.
+      # Wajib dikutip: ON tanpa kutip dibaca YAML 1.1 sebagai true.
+      # STOP dan OFF bukan perintah aktivasi, jadi TIDAK PERNAH diblokir interlock.
       activating-commands: ["ON", "START", "HOME", "GOTO_STATION"]
       duration-parameter: durationSeconds
-      # §5.4: tidak ada timer mekanis lagi, jadi tiap output yang bisa jalan terus wajib punya durasi.
-      # Batas per actuator ada di max-run-seconds di atas (atau PATCH /api/actuators/{id}).
-      # Tipe virtual (TROLLEY_PATROL, TROLLEY_POSITION) sengaja tidak di sini: durasinya dijaga edge.
+      # §5.4: tanpa timer mekanis, tiap output yang bisa menyala terus wajib berdurasi (batasnya di max-run-seconds).
+      # Tipe virtual sengaja tidak ada di sini karena durasinya dijaga edge.
       timed-types: [DISTRIBUTION_PUMP, TROLLEY_MOTOR, DOSING_PUMP, STIRRER]
-      # §7.4 PLN padam: hentikan dosing, aduk dan trolley, matikan pompa distribusi.
+      # §7.4 PLN padam: hentikan dosing, aduk, trolley, dan pompa siram.
       blocked-on-backup-power-types:
         [DOSING_PUMP, STIRRER, TROLLEY_MOTOR, DISTRIBUTION_PUMP, TROLLEY_PATROL, TROLLEY_POSITION]
-      # §5.3: dosing (pompa N/P/K + aduk) tidak bersamaan dengan trolley (anggaran arus UPS 4 A) maupun
-      # pompa distribusi. Dosing dan aduk sengaja tidak satu grup - keduanya memang jalan bersamaan.
-      # Dalam satu grup, SEMUA tipe yang berbeda saling blokir - jadi DOSING_PUMP dan STIRRER tidak boleh
-      # berada di grup yang sama. Aktuator virtual (D2): TROLLEY_PATROL/TROLLEY_POSITION diperlakukan seperti
-      # TROLLEY_MOTOR.
+      # §5.3: dosing + aduk tidak bersamaan dengan trolley (arus UPS 4 A) maupun pompa siram.
+      # Semua tipe berbeda dalam satu grup saling blokir, jadi DOSING_PUMP dan STIRRER tidak boleh segrup karena keduanya
+      # memang jalan bersamaan. Aktuator virtual (D2) diperlakukan seperti TROLLEY_MOTOR.
       exclusive-type-groups:
         - [DOSING_PUMP, TROLLEY_MOTOR]
         - [STIRRER, TROLLEY_MOTOR]
         - [DOSING_PUMP, DISTRIBUTION_PUMP]
         - [STIRRER, DISTRIBUTION_PUMP]
-        # Juga: hanya satu gerakan trolley dalam satu waktu (patroli, pindah stasiun, atau relay mentah).
+        # Hanya satu gerakan trolley dalam satu waktu (patroli, pindah stasiun, atau relay mentah).
         - [TROLLEY_MOTOR, TROLLEY_PATROL, TROLLEY_POSITION]
         - [DOSING_PUMP, TROLLEY_PATROL, TROLLEY_POSITION]
         - [STIRRER, TROLLEY_PATROL, TROLLEY_POSITION]
-      # §5.3.2: pan hanya saat trolley diam. Satu arah: kamera boleh tetap menghadap barat selama trolley jalan.
-      # Pan manual juga ditolak selama patroli atau pindah stasiun; urutan pan saat patroli diatur edge.
+      # §5.3.2: pan hanya saat trolley diam. Satu arah: trolley boleh jalan saat kamera menghadap barat.
+      # Urutan pan saat patroli diatur edge.
       blocked-while-active:
         - types: [CAMERA_PAN]
           while-active: [TROLLEY_MOTOR, TROLLEY_PATROL, TROLLEY_POSITION]
-      # §6.2 + §12.4: float LOW terbuka = air rendah atau kabel putus. Bacaan yang hilang atau basi juga diblokir.
+      # §6.2 + §12.4: float LOW terbuka = air rendah atau kabel putus. Bacaan hilang atau basi juga diblokir.
       signal-interlocks:
         - name: FLOAT_LOW
           device: RIO-TANK-01
@@ -271,9 +259,8 @@ app:
           blocked-types: [DISTRIBUTION_PUMP, DOSING_PUMP, STIRRER]
       active-states: ["ON"]
 
-    # Perintah yang diterima tiap tipe aktuator. Selain ini ditolak 400 sebelum sampai ke edge (yang akan
-    # menjawab UNSUPPORTED). Tipe yang tidak tercantum menerima perintah apa saja. Nama parameter dan
-    # nilai teks dikirim apa adanya ke edge, jadi harus sama persis dengan config edge.
+    # Perintah yang diterima tiap tipe; selain ini ditolak 400. Tipe yang tidak tercantum menerima apa saja.
+    # Nama parameter dan nilai teks harus persis sama dengan config edge.
     commands:
       vocabularies:
         - types: [DISTRIBUTION_PUMP, CAMERA_PAN, TROLLEY_MOTOR, TROLLEY_DIRECTION, DOSING_PUMP, STIRRER, SENSOR_POWER]
@@ -283,5 +270,5 @@ app:
         - types: [TROLLEY_POSITION]
           commands: ["HOME", "GOTO_STATION", "STOP"]
           parameters:
-            # trolley.stations di config edge; 0 = HOME, pakai perintah HOME.
+            # Sama dengan trolley.stations di config edge; untuk stasiun 0 pakai perintah HOME.
             - { command: GOTO_STATION, name: station, kind: INTEGER, min: 1, max: 10 }

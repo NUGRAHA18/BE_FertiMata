@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 class WebPushClientTest {
 
-    // Pasangan kunci dari contoh RFC 8291; yang "UA" dipakai sebagai kunci yang tidak sepasang.
+    // Kunci dari contoh RFC 8291; kunci "UA" dipakai sebagai kunci yang tidak sepasang.
     static final String PUBLIC = "BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8";
     static final String PRIVATE = "yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw";
     private static final String OTHER_PRIVATE = "q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94";

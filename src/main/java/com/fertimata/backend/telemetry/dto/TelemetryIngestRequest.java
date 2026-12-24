@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.Map;
 
-/** Dev-only injection payload; mirrors MQTT so REST exercises the same ingestion path. */
+/** Khusus dev; bentuknya sama dengan MQTT supaya melewati jalur ingest yang sama. */
 @Schema(name = "TelemetryIngestRequest")
 public record TelemetryIngestRequest(
         @NotBlank @Size(max = 64) @Schema(example = "JETSON-001") String deviceCode,

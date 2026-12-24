@@ -13,7 +13,7 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Edge device on the broker, identified by opaque {@code deviceCode} (also in its MQTT topics); not Jetson-specific. */
+/** Device edge di broker, dikenali lewat {@code deviceCode} (juga dipakai di topik MQTT). */
 @Entity
 @Table(name = "device")
 @Getter
@@ -21,14 +21,14 @@ import org.hibernate.type.SqlTypes;
 @NoArgsConstructor
 public class Device extends AuditedEntity {
 
-    /** Stable business identifier, also used to build this device's MQTT topics. */
+    /** Pengenal tetap, juga dipakai membentuk topik MQTT. */
     @Column(name = "device_code", nullable = false, unique = true, length = 64)
     private String deviceCode;
 
     @Column(nullable = false, length = 128)
     private String name;
 
-    /** Free-form kind, e.g. {@code EDGE_GATEWAY}. TODO(hardware): enum once the device taxonomy is settled. */
+    /** Jenis bebas, mis. {@code EDGE_GATEWAY}. TODO(hardware): jadikan enum setelah daftar jenis device final. */
     @Column(length = 64)
     private String type;
 
@@ -36,19 +36,19 @@ public class Device extends AuditedEntity {
     @Column(nullable = false, length = 16)
     private DeviceStatus status = DeviceStatus.UNKNOWN;
 
-    /** Last time anything was heard from this device (heartbeat, telemetry or status message). */
+    /** Terakhir ada kabar dari device (heartbeat, telemetri, atau status). */
     @Column(name = "last_seen_at")
     private Instant lastSeenAt;
 
     @Column(length = 255)
     private String description;
 
-    /** Device-reported attributes (firmware, agent build); JSON so a new attribute needs no migration. */
+    /** Atribut dari alat (firmware, versi agent); JSON supaya atribut baru tidak butuh migrasi. */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private String metadata;
 
-    /** Last reported power source ({@code MAINS}/{@code BATTERY}); reported, never derived. Null if the device does not report it. */
+    /** Sumber daya terakhir ({@code MAINS}/{@code BATTERY}) menurut alat; null bila tidak dilaporkan. */
     @Column(name = "power_source", length = 16)
     private String powerSource;
 
@@ -62,7 +62,7 @@ public class Device extends AuditedEntity {
         this.status = DeviceStatus.UNKNOWN;
     }
 
-    /** Records contact from the device and marks it online. */
+    /** Mencatat kabar dari device dan menandainya online. */
     public void markSeen(Instant seenAt) {
         this.lastSeenAt = seenAt;
         this.status = DeviceStatus.ONLINE;

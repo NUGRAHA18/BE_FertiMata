@@ -16,8 +16,8 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Something on a device that can be commanded; pump/valve/fan are values of {@link #type}, not subclasses.
- * The backend never knows the wiring, only that it exists and its last reported state. */
+/** Alat yang bisa diperintah. Pompa, katup, dan kipas dibedakan lewat {@link #type}, bukan subclass.
+ * Backend tidak mengenal pengkabelannya. */
 @Entity
 @Table(
         name = "actuator",
@@ -38,30 +38,30 @@ public class Actuator extends AuditedEntity {
     @Column(nullable = false, length = 128)
     private String name;
 
-    /** TODO(hardware): free text until the actuator catalogue is frozen. */
+    /** TODO(hardware): teks bebas sampai katalog aktuator final. */
     @Column(length = 64)
     private String type;
 
     @Column(nullable = false)
     private boolean enabled = true;
 
-    /** Last device-reported state (e.g. {@code ON}), hardware-owned free text; a command never changes it, an ACK does. */
+    /** State terakhir laporan alat (mis. {@code ON}). Berubah karena ACK/laporan, bukan karena perintah dikirim. */
     @Column(name = "current_state", length = 32)
     private String currentState;
 
     @Column(name = "state_updated_at")
     private Instant stateUpdatedAt;
 
-    /** Max run of one activating command, in seconds; null = no software limit. Data, not a constant, because it
-     * depends on operator calibration (pump flow, rail length); a second line of defence. */
+    /** Lama maksimum satu perintah aktivasi (detik); null = tanpa batas. Disimpan sebagai data karena bergantung
+     * pada kalibrasi (debit pompa, panjang rel). Ini lapis pengaman kedua. */
     @Column(name = "max_run_seconds")
     private Integer maxRunSeconds;
 
     @Column(length = 255)
     private String description;
 
-    /** Informational binding, e.g. {@code {"modbusAddress": 21, "channel": "R0"}}, shown to operators only.
-     * The edge agent's address map stays the source of truth; the backend never decides on this. */
+    /** Info pengkabelan untuk operator, mis. {@code {"modbusAddress": 21, "channel": "R0"}}.
+     * Acuan sebenarnya ada di edge agent; backend tidak mengambil keputusan dari sini. */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private String metadata;

@@ -3,7 +3,7 @@ package com.fertimata.backend.common.util;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-/** CSV RFC 4180 minimal; diawali BOM UTF-8 agar Excel membaca "°"/"µ", angka tanpa nol di belakang. */
+/** CSV RFC 4180 minimal; diawali BOM UTF-8 supaya Excel membaca "°" dan "µ". */
 public final class CsvWriter {
 
     private final StringBuilder out = new StringBuilder("\uFEFF");
@@ -27,9 +27,9 @@ public final class CsvWriter {
         if (value == null) {
             return "";
         }
-        // Kolom NUMERIC(18,6) datang sebagai 120.000000; tulis 120 supaya spreadsheet tetap rapi.
+        // NUMERIC(18,6) datang sebagai 120.000000; ditulis 120.
         String text = value instanceof java.math.BigDecimal d ? d.stripTrailingZeros().toPlainString() : value.toString();
-        // Sel yang diawali = + - @ dieksekusi sebagai rumus oleh Excel; teks bebas (catatan) diberi awalan '.
+        // Excel menjalankan sel berawalan = + - @ sebagai rumus; teks bebas diberi awalan '.
         if (!(value instanceof Number) && !text.isEmpty() && "=+-@".indexOf(text.charAt(0)) >= 0) {
             text = "'" + text;
         }

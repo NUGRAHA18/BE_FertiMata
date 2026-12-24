@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Lebar titik grafik yang boleh diminta; lebar ≥ 1 jam kelipatan jam agar bisa disusun dari {@code sensor_reading_hourly}. */
+/** Lebar titik grafik. Yang ≥ 1 jam kelipatan jam supaya bisa disusun dari {@code sensor_reading_hourly}. */
 public enum HistoryInterval {
     MINUTE_1("1m", Duration.ofMinutes(1)),
     MINUTE_5("5m", Duration.ofMinutes(5)),

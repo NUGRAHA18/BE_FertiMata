@@ -17,7 +17,7 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Debit terukur satu pompa (Protokol-Data.md §8). Append-only: volume lampau tetap memakai kalibrasi yang berlaku saat itu. */
+/** Debit terukur satu pompa (Protokol-Data.md §8). Hanya ditambah: volume lama tetap memakai kalibrasi saat itu. */
 @Entity
 @Table(name = "actuator_calibration")
 @Getter
@@ -43,7 +43,7 @@ public class ActuatorCalibration extends BaseEntity {
     @Column(columnDefinition = "jsonb")
     private String trials;
 
-    /** Koefisien variasi debit antar ulangan, %. Null bila kurang dari dua ulangan tercatat. */
+    /** Koefisien variasi debit antar ulangan (%); null bila kurang dari dua ulangan. */
     @Column(name = "flow_cv_percent", precision = 8, scale = 4)
     private BigDecimal flowCvPercent;
 

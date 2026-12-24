@@ -24,13 +24,13 @@ public class IrrigationSchedule extends AuditedEntity {
     public enum RunResult {
         /** Perintah siram terkirim ke pompa. */
         STARTED,
-        /** Ditolak aturan keselamatan (mis. PLN padam, air drum habis). */
+        /** Ditolak aturan keselamatan (mis. PLN padam, drum habis). */
         SKIPPED,
-        /** Pompa tidak ditemukan/nonaktif atau perintah gagal terkirim. */
+        /** Pompa tidak ada/nonaktif, atau perintah gagal terkirim. */
         FAILED,
-        /** Backend tidak berjalan pada jam jadwal; siram tidak dikejar terlambat. */
+        /** Backend mati pada jam jadwal; tidak dikejar. */
         MISSED,
-        /** Menunggu pemupukan selesai (dosing + aduk); pompa siram dinyalakan setelahnya. */
+        /** Menunggu pemupukan selesai; pompa siram menyala setelahnya. */
         WAITING
     }
 
@@ -62,11 +62,11 @@ public class IrrigationSchedule extends AuditedEntity {
     @Column(name = "last_command_uid", length = 64)
     private String lastCommandUid;
 
-    /** Kode alasan untuk SKIPPED/FAILED/MISSED; aplikasi menerjemahkannya, bukan {@link #lastMessage}. */
+    /** Kode alasan untuk SKIPPED/FAILED/MISSED; ini yang diterjemahkan aplikasi, bukan {@link #lastMessage}. */
     @Column(name = "last_reason_code", length = 64)
     private String lastReasonCode;
 
-    /** Durasi yang benar-benar dikirim ke pompa pada jalan terakhir. */
+    /** Durasi yang dikirim ke pompa pada jalan terakhir. */
     @Column(name = "last_duration_seconds")
     private Integer lastDurationSeconds;
 
