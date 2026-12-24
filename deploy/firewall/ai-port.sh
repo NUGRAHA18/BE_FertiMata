@@ -1,24 +1,23 @@
 #!/usr/bin/env bash
-# Firewall for the AI team's Flask service on the Jetson host (systemd melon_AI, port 5000).
+# Firewall untuk layanan AI (Flask) di host Jetson (systemd melon_AI, port 5000).
 #
-# The service has no login and listens on 0.0.0.0, so anyone on the campus network could call it.
-# Only these may reach the port:
-#   lo          the Jetson itself (curl 127.0.0.1:5000)
-#   docker0     the default Docker bridge
-#   br-+        compose networks, which is how the backend container reaches host.docker.internal:5000
-#   tailscale0  our own tailnet devices, for debugging from a laptop
-# Everything else (LAN/Wi-Fi, campus network) is dropped. The AI service and its code are not touched.
+# Layanan ini tanpa login dan mendengarkan di 0.0.0.0, jadi siapa pun di jaringan kampus bisa memanggilnya.
+# Hanya interface ini yang diizinkan, sisanya diblokir:
+#   lo          Jetson sendiri
+#   docker0     bridge bawaan Docker
+#   br-+        jaringan compose, jalur kontainer backend ke host.docker.internal:5000
+#   tailscale0  perangkat tailnet tim, untuk debugging
 #
-# Usage (as root):
-#   ai-port.sh install   copy to /usr/local/sbin, add a systemd unit so the rule survives reboots, apply
-#   ai-port.sh apply     (re)apply the rule now; idempotent
-#   ai-port.sh remove    remove the rule (port open again)
-#   ai-port.sh status    show the rule with packet counters
-#   ai-port.sh uninstall remove the rule, the unit and the copied script
+# Pemakaian (sebagai root):
+#   ai-port.sh install   salin ke /usr/local/sbin, pasang unit systemd supaya tahan reboot, lalu terapkan
+#   ai-port.sh apply     terapkan aturan sekarang; aman diulang
+#   ai-port.sh remove    hapus aturan (port terbuka lagi)
+#   ai-port.sh status    tampilkan aturan dan jumlah paketnya
+#   ai-port.sh uninstall hapus aturan, unit, dan salinan skrip
 #
-# Settings (environment, or /etc/default/fertimata-ai-firewall when run by systemd):
+# Pengaturan (environment, atau /etc/default/fertimata-ai-firewall lewat systemd):
 #   AI_PORT=5000
-#   AI_ALLOW_IFACES="lo docker0 br-+ tailscale0"   (iptables interface names; "+" is a wildcard)
+#   AI_ALLOW_IFACES="lo docker0 br-+ tailscale0"   (nama interface iptables; "+" = wildcard)
 set -euo pipefail
 
 PORT="${AI_PORT:-5000}"
@@ -53,7 +52,7 @@ apply_rule() {
         "$ipt" -w -A "$CHAIN" -i "$iface" -j ACCEPT
     done
     "$ipt" -w -A "$CHAIN" -j DROP
-    # Top of INPUT so it wins over ufw or other accept rules.
+    # Di urutan teratas INPUT supaya mendahului aturan accept lain, mis. dari ufw.
     "$ipt" -w -I INPUT 1 -p tcp --dport "$PORT" -j "$CHAIN"
 }
 

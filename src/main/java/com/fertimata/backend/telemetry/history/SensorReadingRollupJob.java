@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Menjaga {@code sensor_reading_hourly} mengikuti data mentah; tetap jalan walau retensi mati (~24 baris/sensor/hari). */
+/** Memperbarui {@code sensor_reading_hourly} dari data mentah; tetap jalan walau retensi mati. */
 @Component
 public class SensorReadingRollupJob {
 
@@ -45,12 +45,12 @@ public class SensorReadingRollupJob {
         log.debug("Hourly rollup refreshed {} bucket(s)", written);
     }
 
-    /** Dipisah dari {@link #run()} agar bisa diuji tanpa scheduler; satu pernyataan SQL, jadi atomik. */
+    /** Dipisah dari {@link #run()} supaya bisa diuji tanpa scheduler. */
     public int runOnce(Instant now) {
         return queries.rollUpReceivedSince(now.minus(properties.rollupLookback()), notBefore(now));
     }
 
-    /** Jam tertua yang boleh dihitung ulang: batas retensi + 2 jam, karena jam yang sedang dihapus hanya tersisa sebagian. */
+    /** Jam tertua yang boleh dihitung ulang: batas retensi + 2 jam, karena jam yang sedang dihapus tidak utuh. */
     Instant notBefore(Instant now) {
         if (!retention.enabled()) {
             return Instant.EPOCH;

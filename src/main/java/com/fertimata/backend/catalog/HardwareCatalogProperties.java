@@ -4,10 +4,8 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/**
- * Hardware inventory as config (default {@code classpath:hardware/fertimata-rev-a.yml}, env {@code HARDWARE_CATALOG_LOCATION}).
- * Wiring in {@code metadata} is informational only; the edge agent's address map is the source of truth.
- */
+/** Inventaris hardware dari konfigurasi (bawaan {@code classpath:hardware/fertimata-rev-a.yml}, env
+ * {@code HARDWARE_CATALOG_LOCATION}). Pengkabelan di {@code metadata} hanya info; acuannya ada di edge agent. */
 @ConfigurationProperties(prefix = "app.catalog")
 public record HardwareCatalogProperties(boolean enabled, String name, List<DeviceEntry> devices) {
 
@@ -30,7 +28,7 @@ public record HardwareCatalogProperties(boolean enabled, String name, List<Devic
         }
     }
 
-    /** {@code enabled} defaults to true; false for a channel that is wired but not yet trusted. */
+    /** {@code enabled} bawaan true; false untuk kanal yang terpasang tetapi belum dipercaya. */
     public record SensorEntry(
             String code,
             String metricKey,

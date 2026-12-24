@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
 
-/** Menghitung model dari sampel lab sensor ini dengan kuadrat terkecil. */
+/** Menghitung model dari sampel lab dengan kuadrat terkecil. */
 @Schema(name = "CalibrationFitRequest")
 public record CalibrationFitRequest(
         @Size(max = 5)

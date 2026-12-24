@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/** Single measurement; {@code value} for numeric, {@code textValue} for non-numeric metrics. */
+/** {@code value} untuk metrik angka, {@code textValue} untuk yang lain. */
 @Schema(name = "SensorReading")
 public record SensorReadingResponse(
         Long id,

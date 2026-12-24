@@ -19,7 +19,8 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Model koreksi sensor vs lab (Protokol-Data.md §7). Append-only per {@link #validFrom}; nilai mentah tidak pernah diubah. */
+/** Model koreksi sensor vs lab (Protokol-Data.md §7). Hanya ditambah per {@link
+ * #validFrom}; nilai mentah tidak diubah. */
 @Entity
 @Table(name = "sensor_calibration")
 @Getter
@@ -41,7 +42,7 @@ public class SensorCalibration extends BaseEntity {
     @Column(nullable = false, precision = 18, scale = 8)
     private BigDecimal slope;
 
-    /** metricKey kovariat -> koefisien. Null untuk {@link CalibrationMethod#LINEAR}. */
+    /** metricKey kovariat -> koefisien; null untuk {@link CalibrationMethod#LINEAR}. */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private String covariates;
@@ -52,7 +53,7 @@ public class SensorCalibration extends BaseEntity {
     @Column(name = "sample_count")
     private Integer sampleCount;
 
-    /** Bisa sangat negatif untuk model yang lebih buruk dari rata-rata, jadi kolomnya lebar. */
+    /** Kolom lebar karena bisa sangat negatif bila model lebih buruk dari rata-rata. */
     @Column(name = "r_squared", precision = 18, scale = 6)
     private BigDecimal rSquared;
 

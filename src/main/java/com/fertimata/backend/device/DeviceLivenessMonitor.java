@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Flips quiet devices to OFFLINE ("offline" cannot self-report); the interval is config, tied to the heartbeat rate. */
+/** Menandai OFFLINE device yang diam; device mati tidak bisa melapor sendiri. */
 @Component
 public class DeviceLivenessMonitor {
 

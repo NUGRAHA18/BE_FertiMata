@@ -5,8 +5,8 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.util.Map;
 
-/** Operator edits; null fields stay unchanged. Device and code are immutable because command history references them.
- * Disabling takes a suspect output (e.g. distribution pump with a failing SSR) out of service. */
+/** Field null tidak diubah. Device dan kode tidak bisa diubah karena dirujuk riwayat perintah.
+ * Nonaktifkan aktuator untuk menghentikan pemakaian output yang dicurigai rusak. */
 @Schema(name = "ActuatorUpdateRequest")
 public record ActuatorUpdateRequest(
         @Size(max = 128) String name,

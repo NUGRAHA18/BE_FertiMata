@@ -14,8 +14,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Pengelolaan akun oleh OPERATOR. Pagar anti-terkunci: akun sendiri tidak bisa dinonaktifkan/diturunkan,
- * dan OPERATOR aktif terakhir tidak boleh hilang. Operator boleh mereset dan menonaktifkan operator lain. */
+/** Pengelolaan akun oleh OPERATOR. Supaya tidak terkunci, akun sendiri tidak bisa dinonaktifkan/diturunkan dan
+ * OPERATOR aktif terakhir tidak boleh hilang. */
 @Service
 public class UserService {
 
@@ -91,7 +91,7 @@ public class UserService {
         return UserResponse.from(user);
     }
 
-    /** Reset sandi oleh operator: pengguna harus menggantinya saat masuk, dan semua sesinya berakhir. */
+    /** Pengguna harus mengganti sandi saat masuk, dan semua sesinya berakhir. */
     @Transactional
     public UserResponse resetPassword(Long id, ResetPasswordRequest request, String actor) {
         User user = require(id);

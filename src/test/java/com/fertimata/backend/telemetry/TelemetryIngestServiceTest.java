@@ -120,7 +120,7 @@ class TelemetryIngestServiceTest {
         List<SensorReading> readings = captor.getValue();
         assertThat(readings).hasSize(2);
         assertThat(readings.get(0).getNumericValue()).isEqualByComparingTo(BigDecimal.valueOf(28.4));
-        // The unit comes from the registered sensor, never from the payload.
+        // Satuan dari sensor terdaftar, bukan payload.
         assertThat(readings.get(0).getUnit()).isEqualTo("C");
         assertThat(readings.get(0).getRecordedAt()).isEqualTo(Instant.parse("2026-09-06T12:00:00Z"));
 
@@ -157,7 +157,7 @@ class TelemetryIngestServiceTest {
 
         assertThat(result.status()).isEqualTo(TelemetryStatus.REJECTED);
         assertThat(result.acceptedMetrics()).isZero();
-        // The envelope is still persisted so the bad traffic can be inspected.
+        // Payload tetap disimpan supaya bisa diperiksa.
         verify(telemetryMessageRepository).save(any(TelemetryMessage.class));
         verify(sensorReadingRepository, never()).saveAll(any());
         verify(realtimeEventPublisher, never()).publish(any(), any());

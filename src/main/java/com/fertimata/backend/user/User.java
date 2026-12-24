@@ -33,7 +33,7 @@ public class User extends AuditedEntity {
     @Column(nullable = false)
     private boolean enabled = true;
 
-    /** True setelah reset oleh admin atau pada akun baru: klien meminta sandi baru saat masuk. */
+    /** True setelah sandi direset atau pada akun baru: pengguna diminta membuat sandi baru saat masuk. */
     @Column(name = "must_change_password", nullable = false)
     private boolean mustChangePassword = false;
 

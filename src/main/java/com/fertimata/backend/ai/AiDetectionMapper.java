@@ -3,7 +3,7 @@ package com.fertimata.backend.ai;
 import com.fertimata.backend.common.util.JsonSupport;
 import org.springframework.stereotype.Component;
 
-/** Entity to DTO for detections; a component because parsing metadata JSON needs the shared {@code ObjectMapper}. */
+/** Komponen, bukan util statis, karena metadata JSON diurai dengan {@code ObjectMapper} bersama. */
 @Component
 public class AiDetectionMapper {
 

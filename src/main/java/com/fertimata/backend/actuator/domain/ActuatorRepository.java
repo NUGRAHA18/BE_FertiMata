@@ -9,7 +9,7 @@ public interface ActuatorRepository extends JpaRepository<Actuator, Long> {
 
     Optional<Actuator> findByDeviceIdAndCode(Long deviceId, String code);
 
-    /** Kode aktuator unik di katalog Rev A; dipakai jadwal siram untuk menemukan pompanya. */
+    /** Dipakai jadwal siram untuk menemukan pompanya; kode unik di katalog Rev A. */
     Optional<Actuator> findFirstByCode(String code);
 
     List<Actuator> findByDeviceIdOrderByCodeAsc(Long deviceId);
@@ -17,7 +17,7 @@ public interface ActuatorRepository extends JpaRepository<Actuator, Long> {
     @Query("select a from Actuator a join fetch a.device order by a.code asc")
     List<Actuator> findAllWithDevice();
 
-    /** Loads an actuator with its device fetched; command handling reads the device after the transaction closes. */
+    /** Memuat aktuator beserta device-nya, karena device dibaca setelah transaksi selesai. */
     @Query("select a from Actuator a join fetch a.device where a.id = :id")
     Optional<Actuator> findByIdWithDevice(Long id);
 }

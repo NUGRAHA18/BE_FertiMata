@@ -1,12 +1,11 @@
-# One origin for the dashboard: the frontend at /, the backend at /api, /ws, /captures (trolley photos)
-# and the health check.
+# Satu origin untuk dashboard: frontend di /, backend di /api, /ws, /captures (foto trolley), dan health check.
 #
-# Plain HTTP on :80 on purpose. Cloudflare terminates TLS for the tunnel hostname, and LAN clients
-# use http://<jetson-ip>, so Caddy never needs a certificate. Any Host header is accepted.
+# Sengaja HTTP biasa di :80: TLS ditangani Cloudflare, dan klien LAN memakai http://<ip-jetson>, jadi Caddy tidak
+# butuh sertifikat. Semua header Host diterima.
 
 {
-	# cloudflared (compose service, profile "tunnel") sends X-Forwarded-Proto: https. Trust X-Forwarded-*
-	# only from local and private addresses (the Docker network), so the backend sees the real scheme.
+	# cloudflared mengirim X-Forwarded-Proto: https. Percayai X-Forwarded-* hanya dari alamat lokal/privat
+	# (jaringan Docker) supaya backend tahu skema aslinya.
 	servers {
 		trusted_proxies static private_ranges
 	}
@@ -17,7 +16,7 @@
 
 	@backend path /api/* /ws /ws/* /captures/* /actuator/health /actuator/health/*
 	handle @backend {
-		# WebSocket upgrades are proxied automatically.
+		# Upgrade WebSocket diteruskan otomatis.
 		reverse_proxy backend:8080
 	}
 

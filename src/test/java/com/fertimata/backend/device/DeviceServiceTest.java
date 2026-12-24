@@ -110,7 +110,7 @@ class DeviceServiceTest {
         verify(alertService).raise(captor.capture());
         assertThat(captor.getValue().type()).isEqualTo(AlertType.DEVICE_RECOVERED);
 
-        // A second heartbeat is not news and must not raise another alert.
+        // Heartbeat kedua tidak boleh memunculkan alert lagi.
         deviceService.recordContact(device, Instant.now(), null);
         verify(alertService).raise(any());
     }
@@ -137,7 +137,7 @@ class DeviceServiceTest {
 
         deviceService.markOffline(detached);
 
-        // The status change must land on the row loaded in this transaction, not on the stale copy.
+        // Status harus berubah pada baris yang dimuat di transaksi ini, bukan salinan lama.
         assertThat(managed.getStatus()).isEqualTo(DeviceStatus.OFFLINE);
         verify(realtimeEventPublisher).publish(eqType(RealtimeEventType.DEVICE_STATUS_CHANGED), any());
         ArgumentCaptor<NewAlert> captor = ArgumentCaptor.forClass(NewAlert.class);

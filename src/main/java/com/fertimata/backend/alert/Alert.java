@@ -20,7 +20,7 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Something an operator should look at. Infrastructure alerts only for now: agronomic thresholds are undecided. */
+/** Hal yang perlu dilihat operator. Baru soal infrastruktur; ambang agronomi belum diputuskan. */
 @Entity
 @Table(name = "alert")
 @Getter
@@ -28,7 +28,7 @@ import org.hibernate.type.SqlTypes;
 @NoArgsConstructor
 public class Alert extends BaseEntity {
 
-    /** See {@link AlertType} for the identifiers the backend itself raises. */
+    /** Tipe yang dimunculkan backend ada di {@link AlertType}. */
     @Column(nullable = false, length = 64)
     private String type;
 

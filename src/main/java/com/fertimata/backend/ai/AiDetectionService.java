@@ -19,8 +19,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Stores and serves edge vision results; runs no model, applies no confidence threshold and knows no disease
- * vocabulary, since interpreting detections is the AI team's contract. */
+/** Menyimpan dan menyajikan hasil vision dari edge. Tidak menjalankan model, tidak memakai ambang batas,
+ * dan tidak menafsirkan hasil; itu tugas tim AI. */
 @Service
 public class AiDetectionService {
 
@@ -48,8 +48,8 @@ public class AiDetectionService {
         this.jsonSupport = jsonSupport;
     }
 
-    /** Records a device detection; {@code deviceCode} comes from the topic. Empty when the device is unknown and
-     * auto-registration is off. */
+    /** Menyimpan satu deteksi; {@code deviceCode} dari topik. Kosong bila device tak dikenal dan
+     * auto-register mati. */
     @Transactional
     public Optional<AiDetectionResponse> record(String deviceCode, AiDetectionPayload payload) {
         boolean hasLabel = payload != null && payload.label() != null && !payload.label().isBlank();
@@ -139,7 +139,7 @@ public class AiDetectionService {
         return value.length() <= max ? value : value.substring(0, max);
     }
 
-    /** Resolves an optional plant; an unknown code neither errors nor creates a plant (per-plant tracking is undecided). */
+    /** Kode tanaman tak dikenal tidak menjadi error dan tidak membuat tanaman baru. */
     private Plant resolvePlant(String plantCode) {
         if (plantCode == null || plantCode.isBlank()) {
             return null;

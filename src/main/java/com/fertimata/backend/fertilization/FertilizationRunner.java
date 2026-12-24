@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Menjalankan langkah pemupukan yang sudah waktunya, lalu sesi siram yang menunggunya. */
+/** Menjalankan langkah pemupukan yang sudah waktunya, lalu siram yang menunggunya. */
 @Component
 public class FertilizationRunner {
 
@@ -31,7 +31,7 @@ public class FertilizationRunner {
         advance(clock.instant());
     }
 
-    /** Dipisah dari {@link #run()} agar bisa diuji tanpa scheduler. */
+    /** Dipisah dari {@link #run()} supaya bisa diuji tanpa scheduler. */
     public void advance(Instant now) {
         try {
             coordinator.advance(now).ifPresent(next -> {

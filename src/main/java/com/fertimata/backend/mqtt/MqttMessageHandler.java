@@ -1,10 +1,10 @@
 package com.fertimata.backend.mqtt;
 
-/** Handles one inbound kind by translating the payload into a service call; no business logic here. */
+/** Mengubah payload satu jenis pesan menjadi panggilan service; tanpa logika bisnis. */
 public interface MqttMessageHandler {
 
     TopicKind handles();
 
-    /** {@code deviceCode} comes from the topic, not the payload. */
+    /** {@code deviceCode} dari topik, bukan payload. */
     void handle(String deviceCode, String payload);
 }

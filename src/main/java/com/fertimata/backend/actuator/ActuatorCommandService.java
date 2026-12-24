@@ -35,8 +35,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Command flow: authorise + interlocks, persist PENDING, hand to transport, record SENT or FAILED + alert.
- * Never touches MQTT (uses {@link ActuatorCommandTransport}); only a device ACK marks EXECUTED. */
+/** Alur perintah: cek izin dan interlock, simpan PENDING, kirim, lalu catat SENT atau FAILED + alert.
+ * Tidak memakai MQTT langsung ({@link ActuatorCommandTransport}). Hanya ACK alat yang menandai EXECUTED. */
 @Service
 public class ActuatorCommandService {
 
@@ -70,13 +70,13 @@ public class ActuatorCommandService {
         this.jsonSupport = jsonSupport;
     }
 
-    /** Issues an operator command; {@code username} comes from the security context, never the request body. */
+    /** Perintah dari operator; {@code username} diambil dari security context, bukan body permintaan. */
     public ActuatorCommandResponse issueOperatorCommand(
             Long actuatorId, ActuatorCommandRequest request, String username) {
         return issue(actuatorId, request, CommandSource.OPERATOR, username);
     }
 
-    /** Issues a command the backend originated itself. */
+    /** Perintah yang berasal dari backend sendiri. */
     public ActuatorCommandResponse issueSystemCommand(Long actuatorId, ActuatorCommandRequest request) {
         return issue(actuatorId, request, CommandSource.SYSTEM, null);
     }
@@ -134,12 +134,11 @@ public class ActuatorCommandService {
                     "Actuator %s is disabled and cannot accept commands".formatted(actuator.getCode()),
                     Map.of("actuatorCode", actuator.getCode()));
         }
-        // The command vocabulary, run-time limits, power and exclusivity interlocks are all
-        // configuration-driven guards keyed by actuator type; none of them is named here.
+        // Kosakata, batas durasi, daya, dan eksklusivitas diperiksa guard berbasis konfigurasi.
         safetyPolicy.check(actuator, request.command(), parameters);
         if (actuator.getDevice().getStatus() != DeviceStatus.ONLINE) {
-            // Not an error by default: the broker holds it and the wire expiry bounds it;
-            // app.actuator.safety.refuse-when-device-offline turns this into a refusal for activating commands.
+            // Bawaannya bukan error: broker menahan pesan dan expiry membatasinya.
+            // Perintah aktivasi ditolak bila app.actuator.safety.refuse-when-device-offline aktif.
             log.warn(
                     "Issuing command {} while device {} is {}",
                     request.command(),
@@ -148,7 +147,7 @@ public class ActuatorCommandService {
         }
     }
 
-    /** Applies a device ACK, the only path to EXECUTED; an unknown correlation id is logged and dropped. */
+    /** Menerapkan ACK alat, satu-satunya jalan ke EXECUTED. Correlation id tak dikenal dicatat lalu diabaikan. */
     @Transactional
     public void applyAcknowledgement(String deviceCode, CommandAckPayload ack) {
         if (ack == null || ack.commandUid() == null || ack.commandUid().isBlank()) {
@@ -164,7 +163,7 @@ public class ActuatorCommandService {
 
         ActuatorCommand command = found.get();
         if (command.isAwaitingLateAck()) {
-            // Backend sudah berhenti menunggu, tapi jawaban alat tetap fakta yang lebih kuat.
+            // Backend sudah berhenti menunggu, tetapi jawaban alat tetap lebih dipercaya.
             log.info("Late acknowledgement for command {} from {} after the response timeout", ack.commandUid(), deviceCode);
         } else if (command.getStatus().isTerminal()) {
             log.debug("Ignoring repeated acknowledgement for command {}", ack.commandUid());
@@ -233,7 +232,7 @@ public class ActuatorCommandService {
         return commandRepository.countByStatusAndRequestedAtAfter(status, since);
     }
 
-    /** Name of the transport currently in use, so the dashboard can show mock versus real messaging. */
+    /** Nama transport yang aktif, supaya dashboard bisa membedakan simulasi dan MQTT asli. */
     public String transportDescription() {
         return transport.describe();
     }
@@ -242,7 +241,7 @@ public class ActuatorCommandService {
         return transport.isAvailable();
     }
 
-    /** Status satu perintah lewat commandUid; dipakai layanan AI untuk menunggu tiap langkah urutan pupuk. */
+    /** Status satu perintah; dipakai layanan AI untuk menunggu tiap langkah pemupukan. */
     @Transactional(readOnly = true)
     public ActuatorCommandResponse byUid(String commandUid) {
         return commandRepository.findByCommandUid(commandUid)

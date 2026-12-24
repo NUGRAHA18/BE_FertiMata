@@ -7,7 +7,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.Map;
 
-/** Audit view of one command attempt. */
 @Schema(name = "ActuatorCommand")
 public record ActuatorCommandResponse(
         Long id,

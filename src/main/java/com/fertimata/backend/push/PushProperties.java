@@ -7,8 +7,8 @@ import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-/** Web Push untuk peringatan (default mati). Kunci VAPID dibuat sekali ({@code npx web-push generate-vapid-keys}); menggantinya
- * memutus semua langganan. {@code allowedEndpointHosts} wajib: backend POST ke URL langganan, tanpa daftar ini rawan SSRF. */
+/** Web Push untuk peringatan (bawaan mati). Mengganti kunci VAPID memutus semua langganan.
+ * {@code allowedEndpointHosts} wajib: backend POST ke URL kiriman klien, tanpa daftar ini rawan SSRF. */
 @Validated
 @ConfigurationProperties(prefix = "app.push")
 public record PushProperties(

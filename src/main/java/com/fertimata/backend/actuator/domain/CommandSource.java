@@ -1,11 +1,11 @@
 package com.fertimata.backend.actuator.domain;
 
-/** Who asked for an actuator command. Answers the operator question "was this manual or automatic?" */
+/** Asal perintah aktuator: manual atau otomatis. */
 public enum CommandSource {
-    /** A signed-in operator pressed a control in the PWA. */
+    /** Operator menekan tombol di PWA. */
     OPERATOR,
-    /** An automation rule fired. No rules are implemented yet; the value exists for phase 2. */
+    /** Aturan otomatis. Belum ada; disiapkan untuk fase 2. */
     AUTOMATION,
-    /** The backend itself issued the command (safety stop, reconciliation, ...). */
+    /** Backend sendiri (jadwal siram, pemupukan, dll.). */
     SYSTEM
 }

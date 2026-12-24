@@ -17,10 +17,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/**
- * DEVELOPMENT ONLY. Feeds random in-range placeholder telemetry through {@link MqttInboundDispatcher} on real topics so
- * the full pipeline runs; every device also heartbeats so relay modules show ONLINE.
- */
+/** KHUSUS DEVELOPMENT. Mengirim telemetri acak lewat {@link MqttInboundDispatcher} dengan topik asli supaya seluruh
+ * alur ikut jalan. Semua device mengirim heartbeat, jadi modul relay tampil ONLINE. */
 @Component
 @Profile("dev")
 @ConditionalOnProperty(prefix = "app.dev.simulator", name = "enabled", havingValue = "true")
@@ -69,7 +67,7 @@ public class TelemetrySimulator {
         }
     }
 
-    /** Heartbeats are separate so device liveness can be seen working on its own. */
+    /** Heartbeat dipisah supaya status online device bisa diuji sendiri. */
     @Scheduled(fixedDelayString = "${app.dev.simulator.interval}")
     public void emitHeartbeat() {
         DevProperties.Simulator simulator = properties.simulator();

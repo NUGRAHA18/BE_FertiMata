@@ -7,7 +7,6 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.util.Map;
 
-/** Operator-supplied registration for a controllable output. */
 @Schema(name = "ActuatorRegistrationRequest")
 public record ActuatorRegistrationRequest(
         @NotNull Long deviceId,

@@ -18,7 +18,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Satu musim tanam; HST, fase, dan target diturunkan dari {@link #sowingDate}. Fase milik siklus, boleh beda antar musim. */
+/** Satu musim tanam; HST dan fase dihitung dari {@link #sowingDate}. Fase boleh berbeda antar musim. */
 @Entity
 @Table(name = "planting_cycle")
 @Getter
@@ -61,17 +61,17 @@ public class PlantingCycle extends AuditedEntity {
         this.sowingDate = sowingDate;
     }
 
-    /** Hari setelah semai; 0 pada hari semai, negatif bila siklus masih PLANNED. */
+    /** Hari setelah semai: 0 pada hari semai, negatif bila siklus masih PLANNED. */
     public long hstOn(LocalDate date) {
         return ChronoUnit.DAYS.between(sowingDate, date);
     }
 
-    /** Fase yang berlaku pada HST tertentu, bila ada. */
+    /** Fase yang berlaku pada HST ini, bila ada. */
     public Optional<GrowthPhase> phaseAt(long hst) {
         return phases.stream().filter(p -> p.covers(hst)).findFirst();
     }
 
-    /** Fase pertama yang dimulai setelah HST tertentu, bila ada. */
+    /** Fase pertama yang dimulai setelah HST ini, bila ada. */
     public Optional<GrowthPhase> nextPhaseAfter(long hst) {
         return phases.stream().filter(p -> p.getStartHst() > hst).findFirst();
     }

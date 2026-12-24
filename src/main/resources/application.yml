@@ -1,11 +1,10 @@
-# Default configuration
+# Konfigurasi bawaan
 spring:
   application:
     name: fertimata-backend
 
-  # Katalog hardware ini ngejelasin device, sensor, sama actuator-nya
-  # Arahkan HARDWARE_CATALOG_LOCATION (ini environment variable, bukan entry di .env)
-  # ke file lain biar bisa jalanin hardware beda tanpa ubah kode.  
+  # Katalog hardware: device, sensor, dan aktuator. Untuk hardware lain, arahkan HARDWARE_CATALOG_LOCATION
+  # (environment variable, bukan entri .env) ke file lain.
   config:
     import:
       - "optional:file:./.env[.properties]"
@@ -21,7 +20,7 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-    # Schema-nya milik Flyway. Hibernate cuma ngecek apakah cocok sama entity-nya.
+    # Skema dikelola Flyway; Hibernate hanya memeriksa kecocokannya.
       ddl-auto: validate
     properties:
       hibernate:
@@ -34,13 +33,11 @@ spring:
     locations: classpath:db/migration
 
   jackson:
-  # Null bakalan di-serialisasi secara eksplisit. Kalau nggak, field yang nggak ada sama field yang null 
-  # bakalan kelihatan sama di sisi client. Padahal beberapa field emang sengaja null - misalnya actuator
-  # yang belum ada state-nya, atau command yang belum dieksekusi. ApiError ngatur sendiri biar
-  # map validation-details yang kosong nggak ikut dirender.
+  # Null dikirim eksplisit supaya klien bisa membedakannya dari field yang tidak ada. Beberapa field memang
+  # null, mis. state aktuator yang belum dilaporkan. ApiError mengatur sendiri `details` yang kosong.
     default-property-inclusion: always
 
-  # Foto daun untuk POST /api/ai/detect/{kind} (paling banyak 10 foto).
+  # Foto daun untuk POST /api/ai/detect/{kind} (maksimal 10 foto).
   servlet:
     multipart:
       max-file-size: ${UPLOAD_MAX_FILE_SIZE:10MB}
@@ -68,7 +65,7 @@ springdoc:
     tags-sorter: alpha
 
 app:
-  # DEVELOPMENT nyalain mock transport sama simulator. Jangan pernah diaktifin di environment yang udah di-deploy.
+  # DEVELOPMENT menyalakan transport tiruan dan simulator. Jangan dipakai di server.
   mode: ${APP_MODE:PRODUCTION}
 
   bootstrap:
@@ -78,25 +75,23 @@ app:
     operator-full-name: ${BOOTSTRAP_OPERATOR_FULL_NAME:Operator}
 
   device:
-  # TODO(hardware): masih sementara. Nanti ganti jadi kelipatan kecil dari interval heartbeat aslinya
-  # begitu firmware edge device-nya udah fix interval-nya.
+  # TODO(hardware): sementara. Ganti dengan beberapa kali interval heartbeat edge setelah nilainya pasti.
     offline-timeout: ${DEVICE_OFFLINE_TIMEOUT_SECONDS:120}s
     liveness-check-interval: ${DEVICE_LIVENESS_CHECK_INTERVAL_SECONDS:30}s
     auto-register: ${DEVICE_AUTO_REGISTER:true}
 
   catalog:
-    # Sync katalog hardware yang di-import cuma buat create aja saat startup. Row yang udah ada nggak bakal diubah.
+    # Hanya membuat baris yang belum ada; baris lama tidak diubah.
     enabled: ${HARDWARE_CATALOG_SYNC:true}
 
   actuator:
     safety:
-      # List interlock (timed-types, blocked-on-backup-power-types, exclusive-type-groups) berasal dari
-      # file katalog hardware. Dua yang ini lebih ke pilihan deployment, bukan fakta hardware.
+      # Daftar interlock ada di katalog hardware. Dua opsi ini pilihan deployment, bukan fakta hardware.
       refuse-when-device-offline: ${ACTUATOR_REFUSE_WHEN_DEVICE_OFFLINE:false}
-      # Batas waktu (expiry) buat command di kabel; edge agent bakalan buang yang udah kadaluarsa. Kalau nggak diisi berarti nggak ada field expiry-nya.
+      # Batas umur perintah; edge membuang yang kedaluwarsa. Kosong = tanpa expiresAt.
       command-ttl: ${ACTUATOR_COMMAND_TTL:}
-    # Perintah yang tidak dijawab alat dalam waktu ini ditandai gagal (NO_RESPONSE). Edge menjawab segera,
-    # patroli pun dijawab saat dimulai; ACK yang terlambat tetap mengubahnya menjadi berhasil.
+    # Perintah tanpa jawaban alat selama ini ditandai gagal (NO_RESPONSE). ACK terlambat
+    # tetap mengubahnya menjadi berhasil.
     response:
       timeout: ${ACTUATOR_RESPONSE_TIMEOUT:2m}
       check-interval: 30s
@@ -106,10 +101,8 @@ app:
     auto-register-sensors: ${TELEMETRY_AUTO_REGISTER_SENSORS:true}
     max-clock-skew: ${TELEMETRY_MAX_CLOCK_SKEW_SECONDS:300}s
     max-metrics-per-message: ${TELEMETRY_MAX_METRICS_PER_MESSAGE:64}
-    # Retensi. Tanpa ini sensor_reading + telemetry_message tumbuh tanpa batas (ratusan ribu baris/hari
-    # pada interval 10 detik). Payload mentah cuma buat debugging kontrak, jadi umurnya pendek; pembacaan
-    # ternormalisasi dipakai grafik riwayat, jadi disimpan lebih lama. Dihapus per batch kecil agar
-    # tidak mengunci tabel.
+    # Retensi: tanpa ini tabel telemetri tumbuh tanpa batas. Payload mentah hanya untuk debugging, jadi umurnya
+    # pendek; bacaan dipakai grafik, jadi lebih lama. Dihapus per batch kecil supaya tidak mengunci tabel.
     retention:
       enabled: ${TELEMETRY_RETENTION_ENABLED:true}
       readings-max-age: ${TELEMETRY_READINGS_MAX_AGE:30d}
@@ -119,18 +112,17 @@ app:
       interval: ${TELEMETRY_RETENTION_INTERVAL:1h}
       initial-delay: ${TELEMETRY_RETENTION_INITIAL_DELAY:2m}
     # Ringkasan per jam (sensor_reading_hourly) untuk grafik jangka panjang; tidak dihapus retensi.
-    # GET /api/sensors/{id}/history/aggregate membaca ringkasan ini + pembacaan mentah beberapa jam terakhir.
     history:
       rollup-interval: ${TELEMETRY_ROLLUP_INTERVAL:15m}
       rollup-initial-delay: ${TELEMETRY_ROLLUP_INITIAL_DELAY:1m}
-      # Harus > rollup-interval: jam yang menerima data dalam rentang ini dihitung ulang tiap putaran.
+      # Harus > rollup-interval. Jam yang menerima data dalam rentang ini dihitung ulang tiap putaran.
       rollup-lookback: ${TELEMETRY_ROLLUP_LOOKBACK:2h}
       default-range: 7d
       target-points: 300
       max-points: 1000
 
   cultivation:
-    # "Hari ini" untuk hitung HST (hari setelah transplant).
+    # Zona waktu "hari ini" untuk menghitung HST.
     zone: ${CULTIVATION_ZONE:Asia/Jakarta}
     
     default-phases:
@@ -142,27 +134,26 @@ app:
       - { code: PANEN, name: Panen, start-hst: 75, ec-target-min: 1.2, ec-target-max: 2.5 }
 
   alerts:
-    # Peringatan INFO (kabar rutin) lebih tua dari ini ditutup otomatis agar daftar "Belum ditangani" tidak menumpuk.
-    # WARNING dan CRITICAL tidak pernah ditutup otomatis. Riwayat tetap tersimpan.
+    # Alert INFO lebih tua dari ini ditutup otomatis supaya daftar "Belum ditangani" tidak menumpuk.
+    # WARNING dan CRITICAL tidak pernah ditutup otomatis.
     info-retention:
       enabled: ${ALERT_INFO_RETENTION_ENABLED:true}
       max-age: ${ALERT_INFO_RETENTION_MAX_AGE:3d}
   calibration:
-    # Nilai sensor/tegangan yang diisi otomatis (sampel lab, uji drift, kalibrasi pompa) tidak boleh lebih tua dari ini.
+    # Umur maksimum bacaan untuk isian otomatis (sampel lab, uji drift, kalibrasi pompa).
     reading-max-age: ${CALIBRATION_READING_MAX_AGE:15m}
     voltage-metric-key: mains.voltage
-    # Protokol-Data.md s7 langkah 5: probe EC/pH dicek dengan larutan standar tiap minggu. Sejak 3 Nov 2026
-    # kalibrasi sensor tidak dipakai (terlalu riset untuk petani), jadi tidak ada pengingat DRIFT_CHECK_DUE.
-    # Isi mis. [tank.ec, tank.ph, soil_a.ec, soil_a.ph] untuk menyalakannya lagi; endpoint uji drift tetap ada.
+    # Uji drift probe EC/pH (Protokol-Data.md §7 langkah 5). Kosong sejak 3 Nov 2026: tidak dipakai petani.
+    # Isi mis. [tank.ec, tank.ph, soil_a.ec, soil_a.ph] untuk menyalakan pengingatnya lagi.
     drift-check:
       metric-keys: []
       max-age: ${CALIBRATION_DRIFT_MAX_AGE:7d}
-    # Protokol-Data.md s8: debit pompa peristaltik, minimal 3 ulangan, rekalibrasi bulanan.
+    # Debit pompa peristaltik (Protokol-Data.md §8): minimal 3 ulangan, kalibrasi ulang bulanan.
     pump:
       types: [DOSING_PUMP]
       max-age: ${CALIBRATION_PUMP_MAX_AGE:30d}
       min-trials: 3
-      # Pengingat PUMP_CALIBRATION_DUE yang sudah ditandai ditangani tidak muncul lagi selama ini.
+      # Jeda sebelum PUMP_CALIBRATION_DUE yang sudah ditangani muncul lagi.
       reminder-snooze: ${CALIBRATION_PUMP_REMINDER_SNOOZE:7d}
     reminders:
       enabled: ${CALIBRATION_REMINDERS_ENABLED:true}
@@ -170,20 +161,19 @@ app:
       initial-delay: 5m
 
   captures:
-    # Folder foto trolley milik edge agent (camera.root, di Jetson /var/lib/fertimata/data/citra). Disajikan
-    # read-only di /captures/** dengan otentikasi yang sama seperti API. Kosong = tidak disajikan.
+    # Folder foto trolley milik edge (camera.root; di Jetson /var/lib/fertimata/data/citra), disajikan read-only
+    # di /captures/** dan wajib login. Kosong = tidak disajikan.
     directory: ${CAPTURES_DIR:}
-    # Foto tidak pernah berubah setelah ditulis, jadi browser boleh menyimpannya sebentar.
+    # Foto tidak pernah berubah, jadi browser boleh menyimpannya.
     cache-max-age: ${CAPTURES_CACHE_MAX_AGE:1d}
 
   security:
     jwt:
-      # Sengaja nggak dikasih default: secret buat signing yang udah ikut di-ship sama aja artinya nggak ada authentication.
+      # Sengaja tanpa nilai bawaan: secret yang ikut dibagikan sama saja tanpa autentikasi.
       secret: ${JWT_SECRET}
       issuer: ${JWT_ISSUER:fertimata-backend}
       access-token-ttl: ${JWT_ACCESS_TOKEN_TTL_MINUTES:60}m
-      # Lama sesi tanpa login ulang. Token akses tetap pendek; klien memperpanjangnya diam-diam
-      # lewat POST /api/auth/refresh selama refresh token masih hidup.
+      # Lama sesi tanpa login ulang. Token akses tetap pendek dan diperpanjang lewat POST /api/auth/refresh.
       refresh-token-ttl: ${JWT_REFRESH_TOKEN_TTL_DAYS:7}d
     cors:
       allowed-origins: ${FRONTEND_URL:http://localhost:3000}
@@ -197,35 +187,33 @@ app:
     allowed-origins: ${WEBSOCKET_ALLOWED_ORIGINS:${FRONTEND_URL:http://localhost:3000}}
     require-authentication: ${WEBSOCKET_REQUIRE_AUTHENTICATION:true}
 
-  # Penyiraman terjadwal (keputusan 29 Okt 2026: dikerjakan backend; jam diisi lewat aplikasi).
-  # Setiap jadwal di tabel irrigation_schedule menyalakan pompa siram dengan perintah berdurasi biasa,
-  # jadi semua aturan keselamatan tetap berlaku.
+  # Siram terjadwal oleh backend (keputusan 29 Okt 2026). Jadwal diisi lewat aplikasi dan dijalankan dengan
+  # perintah biasa, jadi aturan keselamatan tetap berlaku.
   irrigation:
     enabled: ${IRRIGATION_SCHEDULE_ENABLED:true}
     actuator-code: ${IRRIGATION_ACTUATOR_CODE:DIST-PUMP}
-    # Jadwal dicek tiap interval ini, jadi pompa menyala paling lambat 5 dtk setelah jam jadwal (dulu 30 dtk = telat
-    # sampai 30 dtk). Aman dicek sering: satu jadwal ditandai sekali per hari (claim) dan AI hanya dipanggil sekali.
+    # Pompa menyala paling lambat 5 detik setelah jam jadwal. Aman dicek sering: satu jadwal hanya diambil
+    # sekali per hari dan AI hanya dipanggil sekali.
     check-interval: 5s
     # Jadwal yang terlewat lebih lama dari ini (backend mati) tidak dikejar.
     grace: ${IRRIGATION_GRACE:15m}
-    # Lama siram = durasi jadwal isian petani (keputusan 4 Nov 2026: ditentukan backend, bukan fuzzy irigasi AI).
+    # Lama siram: isian jadwal (MANUAL, bawaan) atau dihitung AI (mode AI); dipilih di aplikasi.
 
-  # Pemupukan otomatis (keputusan 2 Nov 2026), mengikuti aturan main layanan AI: jarak hari dari jadwal dosing AI,
-  # dosing pada sesi siram pertama yang jatuh tempo, dosis N/P/K dari fuzzy fertigasi AI. Backend menjalankan:
-  # pompa aduk ON, pompa N -> P -> K bergantian (edge hanya mengizinkan satu pompa dosing), aduk, lalu siram.
+  # Pemupukan otomatis (keputusan 2 Nov 2026): jarak hari dan dosis N/P/K dari layanan AI, dosing pada sesi siram
+  # pertama yang jatuh tempo. Urutan: aduk ON, pompa N -> P -> K bergantian, aduk, lalu siram.
   fertilization:
     enabled: ${FERTILIZATION_ENABLED:true}
     check-interval: 5s
-    # Lama aduk setelah pompa K. Pompa aduk dibatasi max-run-seconds 600 (juga max_on_s edge): N+P+K bisa 450 s,
-    # jadi sisa aduk paling sedikit sekitar 150 s.
+    # Lama aduk setelah pompa K. Total aduk dibatasi 600 s (max-run-seconds dan max_on_s edge); N+P+K bisa 450 s,
+    # jadi sisanya paling sedikit sekitar 150 s.
     mix-seconds: ${FERTILIZATION_MIX_SECONDS:120}
     pump-gap: 5s
-    # Edge melaporkan OFF kurang dari 1 s setelah timer habis; jeda ini sebelum pompa siram.
+    # Jeda sebelum pompa siram; edge melapor OFF kurang dari 1 s setelah timer habis.
     settle: 15s
-    # Menunggu ACK + laporan OFF pompa sebelumnya paling lama ini, lalu dosing dihentikan (siram tetap dicoba).
+    # Batas menunggu ACK dan laporan OFF pompa sebelumnya. Lewat = dosing berhenti, siram tetap dicoba.
     step-timeout: 90s
     grace: 15m
-    # Pupuk tertunda sebanyak ini hari berturut-turut (AI menilai tidak perlu siram) = peringatan INFO.
+    # Pupuk tertunda sebanyak ini hari berturut-turut (AI: tidak perlu siram) = alert INFO.
     postpone-alert-days: ${FERTILIZATION_POSTPONE_ALERT_DAYS:3}
     actuators:
       nitrogen: DOSING-N
@@ -233,26 +221,26 @@ app:
       potassium: DOSING-K
       stirrer: STIRRER
 
-  # GET /api/ai/inputs: input fuzzy layanan AI. Nama field = form di Swagger layanan AI (Ai-code);
-  # nilai = metric key sensor backend. Ubah di sini bila tim AI mengganti arti sebuah field.
+  # GET /api/ai/inputs: nama field = form Swagger layanan AI, nilai = metric key sensor.
+  # Ubah di sini bila tim AI mengganti arti sebuah field.
   ai:
-    # Layanan AI tim AI (repo Fertigation_Service, folder ai-code). Di Jetson: port 5000 (start.sh Jetson; repo menulis 5555).
-    # Kosong = tidak dipanggil (pemupukan otomatis tidak jalan; siram tidak terpengaruh).
+    # Layanan AI (repo Fertigation_Service); di Jetson port 5000. Kosong = tidak dipanggil: pemupukan otomatis
+    # tidak jalan, siram tidak terpengaruh.
     service:
       base-url: ${AI_SERVICE_URL:}
       timeout: ${AI_SERVICE_TIMEOUT:90s}
-      # Foto patroli terbaru yang ikut dikirim ke run_fertilization (YOLO). AI wajib menerima minimal 1 foto;
-      # tanpa foto segar AI tidak dipanggil (AI_NO_PHOTO). Nama "irrigation" di variabel tersisa dari skema lama.
+      # Jumlah dan umur foto patroli untuk AI, yang wajib menerima minimal 1 foto. Tanpa foto segar AI tidak dipanggil
+      # (AI_NO_PHOTO). Nama "irrigation" sisa skema lama.
       irrigation-photos: ${AI_IRRIGATION_PHOTOS:3}
       photo-max-age: ${AI_IRRIGATION_PHOTO_MAX_AGE:24h}
-      # Pupuk jarang (tiap beberapa hari) dan kondisi daun berubah lambat, jadi foto boleh lebih tua.
+      # Pupuk jarang dan kondisi daun berubah lambat, jadi foto boleh lebih tua.
       fertilization-photo-max-age: ${AI_FERTILIZATION_PHOTO_MAX_AGE:72h}
     inputs:
-      # Lebih tua dari ini = basi; field-nya null dan form tidak siap (S9).
+      # Lebih tua dari ini = basi: field null dan form tidak siap (S9).
       max-age: ${AI_INPUTS_MAX_AGE:15m}
       fertilization:
         ec: tank.ec
-        # "pH" tanpa keterangan di Swagger AI; dipasangkan dengan EC larutan di fuzzy tingkat 2. Konfirmasi tim AI.
+        # Arti "pH" tidak dijelaskan di Swagger AI; dianggap pH larutan, sama dengan EC. Konfirmasi ke tim AI.
         ph: tank.ph
         nitrogen_tanah: soil_a.nitrogen
         phosfor_tanah: soil_a.phosphorus
@@ -270,19 +258,19 @@ app:
         kalium: soil_a.potassium
         ec_tanah: soil_a.ec
 
-  # Notifikasi push (Web Push) ke HP untuk peringatan. Browser hanya mengizinkannya lewat HTTPS
-  # (atau http://localhost). Buat kunci sekali: npx web-push generate-vapid-keys
+  # Web Push ke HP untuk peringatan; browser mewajibkan HTTPS (atau http://localhost).
+  # Buat kunci sekali: npx web-push generate-vapid-keys
   push:
     enabled: ${PUSH_ENABLED:false}
     vapid-public-key: ${VAPID_PUBLIC_KEY:}
     vapid-private-key: ${VAPID_PRIVATE_KEY:}
-    # Kontak untuk server push; Apple menolak tanpa ini. mailto:... atau https://...
+    # Kontak untuk server push (Apple mewajibkan): mailto:... atau https://...
     vapid-subject: ${VAPID_SUBJECT:}
     min-severity: ${PUSH_MIN_SEVERITY:CRITICAL}
-    # Notifikasi untuk HP yang sedang mati/offline disimpan server push selama ini.
+    # Lama server push menyimpan notifikasi untuk HP yang mati/offline.
     ttl: ${PUSH_TTL:24h}
     request-timeout: 10s
-    # Server push Chrome/Android, Firefox, Edge dan Safari/iOS. Endpoint lain ditolak (cegah SSRF).
+    # Server push Chrome/Android, Firefox, Edge, dan Safari/iOS. Endpoint lain ditolak (mencegah SSRF).
     allowed-endpoint-hosts:
       - fcm.googleapis.com
       - push.services.mozilla.com
@@ -301,9 +289,8 @@ app:
     completion-timeout: 30s
     clean-start: false
     automatic-reconnect: true
-    # Konvensi topik SEMENTARA. Naming-nya belum final sama tim hardware; semua topik di sistem ini
-    # dibangun dari template-template ini, jadi ubah di sini aja bakal ngubah semuanya.
-    # {deviceId} bakalan diganti sama kode device-nya.
+    # Nama topik SEMENTARA, belum final dengan tim hardware. Semua topik dibentuk dari template ini.
+    # {deviceId} diganti kode device.
     topics:
       telemetry: ${MQTT_TOPIC_TELEMETRY:fertimata/{deviceId}/telemetry}
       status: ${MQTT_TOPIC_STATUS:fertimata/{deviceId}/status}

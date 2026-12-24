@@ -22,8 +22,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Menutup perintah tak terjawab sebagai FAILED {@code NO_RESPONSE}, bukan dihapus: audit tetap ada
- * dan ACK terlambat masih bisa mengubahnya menjadi EXECUTED. */
+/** Menutup perintah tak terjawab sebagai FAILED {@code NO_RESPONSE}. Barisnya tidak dihapus, jadi audit
+ * tetap ada dan ACK terlambat masih bisa mengubahnya menjadi EXECUTED. */
 @Component
 public class CommandResponseTimeoutJob {
 
@@ -64,8 +64,8 @@ public class CommandResponseTimeoutJob {
         }
     }
 
-    /** Satu transaksi untuk semua perintah yang ditutup; TransactionTemplate karena self-call dari {@link #run()}
-     * melewati {@code @Transactional}. Mengembalikan jumlah yang ditutup. */
+    /** Menutup semua perintah dalam satu transaksi dan mengembalikan jumlahnya. Memakai TransactionTemplate
+     * karena panggilan dari {@link #run()} melewati {@code @Transactional}. */
     public int closeUnanswered(Instant now) {
         Integer closed = transaction.execute(status -> close(now));
         return closed == null ? 0 : closed;

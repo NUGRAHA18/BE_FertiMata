@@ -77,7 +77,7 @@ class CommandResponseTimeoutJobTest {
     @DisplayName("commands with no answer after the timeout fail as NO_RESPONSE; only recent ones raise an alert")
     void closesUnansweredCommands() {
         ActuatorCommand recent = command("TROLLEY-PATROL", "START", NOW.minus(Duration.ofMinutes(3)));
-        // Sisa uji 26 Okt: ditutup diam-diam, tanpa membanjiri peringatan.
+        // Perintah lama ditutup tanpa memunculkan alert.
         ActuatorCommand leftover = command("TROLLEY-GOTO", "GOTO_STATION", NOW.minus(Duration.ofDays(2)));
         when(repository.findByStatusInAndRequestedAtBefore(any(), eq(NOW.minus(Duration.ofMinutes(2)))))
                 .thenReturn(List.of(recent, leftover));

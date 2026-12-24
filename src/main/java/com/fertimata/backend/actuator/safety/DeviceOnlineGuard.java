@@ -6,8 +6,8 @@ import java.util.Map;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/** Optionally refuses activating commands for a device that is not ONLINE: a persistent session would deliver
- * them whenever it returns, maybe hours later into an unwatched tank. */
+/** Opsional: menolak perintah aktivasi bila alat tidak ONLINE. Tanpa ini, sesi MQTT persisten bisa
+ * menjalankannya berjam-jam kemudian saat alat kembali dan tidak ada yang mengawasi. */
 @Component
 @Order(20)
 public class DeviceOnlineGuard implements CommandGuard {

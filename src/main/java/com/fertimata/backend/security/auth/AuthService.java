@@ -17,7 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Verifies credentials, mints access tokens, and manages the refresh-token session. */
+/** Memeriksa kredensial, menerbitkan token akses, dan mengelola sesi refresh token. */
 @Service
 public class AuthService {
 
@@ -42,7 +42,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    /** Authenticates a login; wrong credentials and a disabled account both become the same 401 message. */
+    /** Sandi salah dan akun nonaktif mendapat pesan 401 yang sama. */
     @Transactional
     public LoginResponse login(LoginRequest request, String userAgent) {
         Authentication authentication;
@@ -50,7 +50,7 @@ public class AuthService {
             authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.username(), request.password()));
         } catch (AuthenticationException ex) {
-            // Username is safe to log; the password and the reason are not.
+            // Username aman di-log; sandi dan alasannya tidak.
             log.warn("Failed login attempt for username={}", request.username());
             throw ex;
         }
@@ -63,7 +63,7 @@ public class AuthService {
         return issueTokens(user, userAgent);
     }
 
-    /** Menukar refresh token dengan pasangan token baru. Token lama mati setelah ini. */
+    /** Menukar refresh token dengan pasangan baru; token lama tidak berlaku lagi. */
     @Transactional
     public LoginResponse refresh(RefreshRequest request, String userAgent) {
         User user = refreshTokenService.rotate(request.refreshToken());
@@ -77,7 +77,7 @@ public class AuthService {
         refreshTokenService.revoke(request.refreshToken());
     }
 
-    /** Ganti sandi oleh pemilik: sesi lain dicabut, pasangan token baru dikembalikan agar perangkat ini tetap masuk. */
+    /** Ganti sandi sendiri: sesi lain dicabut, perangkat ini mendapat token baru supaya tetap masuk. */
     @Transactional
     public LoginResponse changePassword(String username, ChangePasswordRequest request, String userAgent) {
         User user = userRepository

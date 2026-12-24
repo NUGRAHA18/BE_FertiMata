@@ -3,8 +3,8 @@ package com.fertimata.backend.actuator.domain;
 import java.time.Instant;
 import java.util.Map;
 
-/** What the transport needs, as a plain value not the JPA entity, since it runs outside the persistence transaction.
- * {@code expiresAt}: the device must discard the command after it; null when no command TTL is configured. */
+/** Isi perintah untuk transport. Bukan entity, karena dikirim di luar transaksi penyimpanan.
+ * Alat harus membuang perintah setelah {@code expiresAt}; null bila TTL tidak diatur. */
 public record OutboundCommand(
         String commandUid,
         String deviceCode,

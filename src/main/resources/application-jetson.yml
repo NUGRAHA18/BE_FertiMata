@@ -1,10 +1,8 @@
-# Profile JETSON: deployment FERTIMATA Rev A. Aktifin dengan SPRING_PROFILES_ACTIVE=jetson.
+# Profil JETSON untuk FertiMata Rev A. Aktifkan dengan SPRING_PROFILES_ACTIVE=jetson.
 #
-# Semuanya jalan di satu Jetson Orin Nano 8GB: frontend, backend ini, PostgreSQL, model vision,
-# sama edge agent yang ngomong Modbus/GPIO. Setting di bawah ini disesuaiin sama itu - broker lokal,
-# connection pool kecil, sama penanganan command yang lebih ketat karena actuator-nya beneran.
-#
-# Tetep mode PRODUCTION: JWT_SECRET sama password operator-nya juga nggak punya default di sini.
+# Semua berjalan di satu Jetson Orin Nano 8 GB (frontend, backend, PostgreSQL, model vision, edge agent), jadi broker
+# lokal, connection pool kecil, dan perintah diperiksa lebih ketat karena aktuatornya asli.
+# Tetap mode PRODUCTION: JWT_SECRET dan sandi operator tidak punya nilai bawaan.
 
 spring:
   datasource:
@@ -13,35 +11,32 @@ spring:
       maximum-pool-size: ${DATABASE_POOL_SIZE:5}
 
 server:
-  # Dashboard diakses lewat Cloudflare Tunnel; hormati X-Forwarded-* dari proxy lokal.
+  # Dashboard diakses lewat Cloudflare Tunnel; percayai X-Forwarded-* dari proxy lokal.
   forward-headers-strategy: framework
 
 app:
   device:
-    # Katalog yang nge-provision semua device. Kode device yang nggak dikenal artinya agent-nya
-    # salah konfigurasi, bukan greenhouse baru, jadi pesannya dicatat sebagai REJECTED, bukan bikin device baru.
+    # Semua device berasal dari katalog. Kode tak dikenal berarti agent salah konfigurasi, jadi pesannya REJECTED.
     auto-register: ${DEVICE_AUTO_REGISTER:false}
 
   telemetry:
-    # Masih nyala: metric yang nggak dikenal jadi sensor placeholder (disabled), biar datanya tetap ke-simpan buat ditinjau.
+    # Metrik tak dikenal menjadi sensor nonaktif supaya datanya tetap tersimpan untuk ditinjau.
     auto-register-sensors: ${TELEMETRY_AUTO_REGISTER_SENSORS:true}
-    # NVMe Jetson dibagi sama OS, model vision, dan database. Pembacaan mentah ±200 ribu baris/hari
-    # (PZEM tiap 3 s mendominasi): 30 hari ≈ 3 GB, 90 hari ≈ 9-10 GB. Grafik satu musim memakai ringkasan
-    # per jam (sensor_reading_hourly, tidak dihapus), jadi 30 hari cukup untuk grafik per menit dan
-    # metrik sistem. Payload mentah cukup seminggu buat debugging edge agent.
+    # Bacaan mentah ±200 ribu baris/hari: 30 hari ≈ 3 GB, 90 hari ≈ 9-10 GB. 30 hari cukup karena grafik jangka
+    # panjang memakai ringkasan per jam yang tidak dihapus. Payload mentah seminggu cukup untuk debugging edge.
     retention:
       readings-max-age: ${TELEMETRY_READINGS_MAX_AGE:30d}
       raw-messages-max-age: ${TELEMETRY_RAW_MESSAGES_MAX_AGE:7d}
-      # Batch lebih kecil: CPU dibagi dengan inferensi.
+      # Batch lebih kecil karena CPU dibagi dengan inferensi.
       batch-size: ${TELEMETRY_RETENTION_BATCH_SIZE:2000}
 
   actuator:
     safety:
-      # Session MQTT yang persistent bisa aja nganterin perintah "ON" yang ngantri begitu device nyala lagi.
+      # Tanpa ini, sesi MQTT persisten bisa mengirim perintah "ON" yang mengantre saat alat hidup lagi.
       refuse-when-device-offline: ${ACTUATOR_REFUSE_WHEN_DEVICE_OFFLINE:true}
       command-ttl: ${ACTUATOR_COMMAND_TTL:30s}
 
   mqtt:
     enabled: ${MQTT_ENABLED:true}
-    # Mosquitto di board yang sama, cuma di-bind ke loopback. Yang di luar Jetson nggak perlu MQTT.
+    # Mosquitto di Jetson yang sama, hanya di loopback.
     broker-url: ${MQTT_BROKER_URL:tcp://127.0.0.1:1883}

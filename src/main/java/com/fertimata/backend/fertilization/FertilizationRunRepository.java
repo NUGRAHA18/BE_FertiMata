@@ -12,7 +12,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface FertilizationRunRepository extends JpaRepository<FertilizationRun, Long> {
 
-    /** Pemupukan yang masih punya langkah (paling banyak satu, dijaga indeks unik). */
+    /** Pemupukan yang belum selesai; paling banyak satu (dijaga indeks unik). */
     Optional<FertilizationRun> findFirstByStepIsNotNull();
 
     Optional<FertilizationRun> findFirstByStatusInOrderByRunDateDescIdDesc(Collection<FertilizationRun.Status> statuses);
@@ -21,7 +21,7 @@ public interface FertilizationRunRepository extends JpaRepository<FertilizationR
 
     Page<FertilizationRun> findAllByOrderByRunDateDescIdDesc(Pageable pageable);
 
-    /** Tanggal berbeda yang punya jalan dengan {@code reasonCode} ini, terbaru dulu. */
+    /** Tanggal unik yang punya {@code reasonCode} ini, terbaru dulu. */
     @Query("select distinct r.runDate from FertilizationRun r where r.reasonCode = :reasonCode order by r.runDate desc")
     List<LocalDate> runDatesByReasonCode(@Param("reasonCode") String reasonCode, Pageable pageable);
 }

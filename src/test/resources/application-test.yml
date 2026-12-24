@@ -1,4 +1,4 @@
-# Integration-test profile. The datasource is supplied by Testcontainers via @ServiceConnection.
+# Profil uji integrasi. Datasource dari Testcontainers lewat @ServiceConnection.
 app:
   mode: DEVELOPMENT
 
@@ -31,13 +31,13 @@ app:
   irrigation:
     enabled: true
     actuator-code: IT-PUMP
-    # Tests call IrrigationScheduleRunner.runDue themselves.
+    # Test memanggil IrrigationScheduleRunner.runDue sendiri.
     check-interval: 1h
     grace: 15m
 
   fertilization:
     enabled: true
-    # Tests call FertilizationRunner.advance themselves.
+    # Test memanggil FertilizationRunner.advance sendiri.
     check-interval: 1h
 
   ai:
@@ -59,7 +59,7 @@ app:
 
   device:
     offline-timeout: 120s
-    # Effectively disabled: the scheduler must not interfere with assertions.
+    # Praktis mati, supaya scheduler tidak mengganggu test.
     liveness-check-interval: 1h
     auto-register: true
 
@@ -68,7 +68,7 @@ app:
     max-clock-skew: 300s
     max-metrics-per-message: 64
     retention:
-      # Off: a purge running mid-test would make row counts non-deterministic.
+      # Mati: penghapusan di tengah test membuat jumlah baris tidak pasti.
       enabled: false
       readings-max-age: 30d
       raw-messages-max-age: 3d
@@ -77,7 +77,7 @@ app:
       interval: 1h
       initial-delay: 1h
     history:
-      # Tests call SensorReadingRollupJob.runOnce themselves.
+      # Test memanggil SensorReadingRollupJob.runOnce sendiri.
       rollup-interval: 1h
       rollup-initial-delay: 1h
       rollup-lookback: 2h
@@ -86,7 +86,7 @@ app:
       max-points: 1000
 
   mqtt:
-    # The loopback transport, so the tests need no broker.
+    # Transport loopback, jadi test tidak butuh broker.
     enabled: false
     topics:
       telemetry: fertimata/{deviceId}/telemetry
@@ -97,7 +97,7 @@ app:
       alert: fertimata/{deviceId}/alert
 
   catalog:
-    # The tests create their own fixtures; the hardware catalog would make counts depend on it.
+    # Test membuat datanya sendiri; katalog hardware akan mengubah jumlah baris.
     enabled: false
 
   cultivation:
@@ -114,7 +114,7 @@ app:
 spring:
   jpa:
     hibernate:
-      # Verifies that the Flyway schema and the JPA entities actually agree.
+      # Memastikan skema Flyway cocok dengan entity JPA.
       ddl-auto: validate
   flyway:
     enabled: true

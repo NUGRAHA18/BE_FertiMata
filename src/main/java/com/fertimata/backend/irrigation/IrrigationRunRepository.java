@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface IrrigationRunRepository extends JpaRepository<IrrigationRun, Long> {
 
-    /** Sesi yang menunggu pemupukan; hasil akhirnya memperbarui baris ini, bukan menambah baris. */
+    /** Sesi yang menunggu pemupukan; hasil akhirnya memperbarui baris ini. */
     Optional<IrrigationRun> findFirstByIrrigationScheduleIdAndRunDateAndResultOrderByIdDesc(
             Long irrigationScheduleId, LocalDate runDate, IrrigationSchedule.RunResult result);
 

@@ -20,7 +20,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Raises, lists and acknowledges alerts. Infrastructure only: no agronomic threshold is agreed, so none is invented. */
+/** Memunculkan, menampilkan, dan menutup alert. Hanya infrastruktur; ambang agronomi belum disepakati. */
 @Service
 public class AlertService {
 
@@ -63,12 +63,12 @@ public class AlertService {
 
         AlertResponse response = AlertResponse.from(saved);
         realtimeEventPublisher.publish(RealtimeEventType.ALERT_CREATED, response);
-        // Notifikasi push dikirim setelah commit, di luar transaksi ini (lihat PushNotificationService).
+        // Push dikirim setelah commit, di luar transaksi ini (lihat PushNotificationService).
         eventPublisher.publishEvent(new AlertRaisedEvent(response));
         return response;
     }
 
-    /** Raises only if no unacknowledged alert of this type is open for the device, so an outage does not alert every minute. */
+    /** Hanya bila belum ada alert setipe yang terbuka untuk device ini, supaya gangguan tidak memicu alert tiap menit. */
     @Transactional
     public void raiseOnceForDevice(NewAlert request) {
         Long deviceId = request.relatedDevice() == null ? null : request.relatedDevice().getId();
@@ -80,7 +80,7 @@ public class AlertService {
         raise(request);
     }
 
-    /** Seperti {@link #raiseOnceForDevice}, tetapi per sensor (mis. pengingat uji drift). */
+    /** Seperti {@link #raiseOnceForDevice}, per sensor. */
     @Transactional
     public boolean raiseOnceForSensor(NewAlert request) {
         Long sensorId = request.relatedSensor() == null ? null : request.relatedSensor().getId();
@@ -92,16 +92,14 @@ public class AlertService {
         return true;
     }
 
-    /** Seperti {@link #raiseOnceForDevice}, tetapi per aktuator (mis. pengingat kalibrasi pompa). */
+    /** Seperti {@link #raiseOnceForDevice}, per aktuator. */
     @Transactional
     public boolean raiseOnceForActuator(NewAlert request) {
         return raiseOnceForActuator(request, null);
     }
 
-    /**
-     * Seperti {@link #raiseOnceForActuator(NewAlert)}, dan juga tidak dimunculkan bila alert yang sama ditandai ditangani
-     * setelah {@code acknowledgedSince} (pengingat yang ditutup petani tidak langsung muncul lagi).
-     */
+    /** Seperti {@link #raiseOnceForActuator(NewAlert)}, dan tidak muncul lagi bila alert yang sama sudah ditangani
+     * setelah {@code acknowledgedSince}. */
     @Transactional
     public boolean raiseOnceForActuator(NewAlert request, Instant acknowledgedSince) {
         Long actuatorId = request.relatedActuator() == null ? null : request.relatedActuator().getId();
@@ -116,7 +114,7 @@ public class AlertService {
         return true;
     }
 
-    /** Alert terbaru dulu; filter perangkat/sensor/aktuator opsional dan bisa digabung (untuk halaman detail). */
+    /** Alert terbaru dulu; filter boleh digabung. */
     @Transactional(readOnly = true)
     public PageResponse<AlertResponse> list(AlertFilter filter, Pageable pageable) {
         Pageable sorted = PageRequest.of(
@@ -150,7 +148,7 @@ public class AlertService {
         return alertRepository.countByAcknowledgedFalseAndSeverity(severity);
     }
 
-    /** Marks an alert as seen; throws BusinessRuleException if already acknowledged, so the first acknowledger is kept. */
+    /** Menandai alert ditangani; BusinessRuleException bila sudah, supaya penangan pertama tetap tercatat. */
     @Transactional
     public AlertResponse acknowledge(Long id, String username) {
         Alert alert = alertRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Alert", id));
@@ -164,7 +162,7 @@ public class AlertService {
         alert.acknowledge(user, Instant.now());
         log.info("Alert {} acknowledged by {}", id, username);
         AlertResponse response = AlertResponse.from(alert);
-        // Operator lain yang sedang membuka dashboard harus melihat alert ini hilang tanpa reload.
+        // Alert ikut hilang dari dashboard operator lain tanpa reload.
         realtimeEventPublisher.publish(RealtimeEventType.ALERT_UPDATED, response);
         return response;
     }

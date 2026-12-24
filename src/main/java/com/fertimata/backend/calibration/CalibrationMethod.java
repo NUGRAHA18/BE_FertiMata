@@ -1,6 +1,6 @@
 package com.fertimata.backend.calibration;
 
-/** Bentuk model koreksi sensor. Keduanya linear; bedanya hanya ada tidaknya kovariat. */
+/** Bentuk model koreksi sensor; keduanya linear, bedanya hanya kovariat. */
 public enum CalibrationMethod {
     /** {@code intercept + slope * raw}. */
     LINEAR,

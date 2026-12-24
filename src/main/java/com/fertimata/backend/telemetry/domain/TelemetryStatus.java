@@ -1,11 +1,11 @@
 package com.fertimata.backend.telemetry.domain;
 
-/** Outcome of ingesting one telemetry message. */
+/** Hasil ingest satu pesan. */
 public enum TelemetryStatus {
-    /** Every metric in the payload was stored. */
+    /** Semua metrik tersimpan. */
     ACCEPTED,
-    /** The message was stored but at least one metric could not be (unknown or disabled sensor). */
+    /** Ada metrik yang tidak tersimpan (sensor tak dikenal atau nonaktif). */
     PARTIALLY_ACCEPTED,
-    /** Nothing was stored; the envelope is kept so the bad payload can be inspected. */
+    /** Tidak ada metrik tersimpan; payload tetap disimpan untuk diperiksa. */
     REJECTED
 }

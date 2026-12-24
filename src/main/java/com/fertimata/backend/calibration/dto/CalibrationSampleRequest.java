@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Map;
 
-/** Sampel lab berpasangan; sensorValue/covariates kosong diisi dari telemetri terakhir pada sampledAt (Protokol §7). */
+/** sensorValue/covariates kosong diisi dari telemetri terakhir pada sampledAt (Protokol §7). */
 @Schema(name = "CalibrationSampleRequest")
 public record CalibrationSampleRequest(
         @Schema(description = "When the soil sample was taken; defaults to now") Instant sampledAt,

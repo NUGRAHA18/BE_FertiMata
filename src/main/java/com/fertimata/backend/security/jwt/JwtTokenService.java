@@ -11,15 +11,15 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
-/** Hanya mencetak token akses; validasi tanda tangan, issuer, dan expiry dilakukan resource server Spring Security. */
+/** Hanya menerbitkan token akses; pemeriksaannya dilakukan resource server Spring Security. */
 
 @Service
 public class JwtTokenService {
 
-    /** Claim carrying the account id, so auditing does not need an extra database round-trip. */
+    /** Id akun, supaya audit tidak perlu query tambahan. */
     public static final String CLAIM_USER_ID = "uid";
 
-    /** Claim carrying role names; {@code JwtRoleConverter} turns these into authorities. */
+    /** Nama peran, dibaca {@code JwtRoleConverter}. */
     public static final String CLAIM_ROLES = "roles";
 
     private final JwtEncoder jwtEncoder;
@@ -48,6 +48,6 @@ public class JwtTokenService {
         return new IssuedToken(token, expiresAt, properties.accessTokenTtl().toSeconds());
     }
 
-    /** A freshly minted access token. The raw value is returned to the client exactly once. */
+    /** Token akses yang baru dibuat; nilai mentah dikirim ke klien hanya sekali. */
     public record IssuedToken(String value, Instant expiresAt, long expiresInSeconds) {}
 }

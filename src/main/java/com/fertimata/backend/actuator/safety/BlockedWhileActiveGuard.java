@@ -9,8 +9,8 @@ import java.util.Optional;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/** One-way exclusion, e.g. Rev A camera pan must not move while the trolley runs, but not vice versa.
- * "Running" is the last reported state, so this narrows the window; the edge owns hard sequencing. */
+/** Larangan satu arah, mis. pan kamera tidak boleh bergerak saat trolley jalan, tetapi tidak sebaliknya.
+ * "Berjalan" memakai state laporan terakhir; urutan yang ketat tetap dijaga edge. */
 @Component
 @Order(45)
 public class BlockedWhileActiveGuard implements CommandGuard {

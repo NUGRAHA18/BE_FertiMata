@@ -13,7 +13,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Satu browser/HP yang mengizinkan notifikasi push untuk satu akun. */
+/** Satu browser/HP yang mengizinkan notifikasi untuk satu akun. */
 @Entity
 @Table(name = "push_subscription")
 @Getter
@@ -45,7 +45,7 @@ public class PushSubscription extends AuditedEntity {
 
     @Override
     public String toString() {
-        // Endpoint tidak ditulis utuh: siapa pun yang memegangnya bisa mengirim ke browser itu.
+        // Endpoint tidak dicetak utuh: pemegangnya bisa mengirim ke browser itu.
         return "PushSubscription{id=%s, failures=%d}".formatted(getId(), failureCount);
     }
 }

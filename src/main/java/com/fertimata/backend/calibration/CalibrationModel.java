@@ -14,7 +14,7 @@ public record CalibrationModel(double intercept, double slope, Map<String, Doubl
         return !covariates.isEmpty();
     }
 
-    /** Nilai terkoreksi, atau kosong bila ada kovariat yang hilang (jangan menganggap kovariat nol). */
+    /** Nilai terkoreksi; kosong bila ada kovariat yang hilang (jangan dianggap nol). */
     public OptionalDouble apply(double raw, Map<String, Double> covariateValues) {
         double result = intercept + slope * raw;
         for (Map.Entry<String, Double> term : covariates.entrySet()) {

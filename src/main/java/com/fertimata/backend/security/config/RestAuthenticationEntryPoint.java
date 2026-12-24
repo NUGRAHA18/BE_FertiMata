@@ -11,7 +11,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
-/** Merespons permintaan tanpa token atau dengan token yang gagal diverifikasi. */
+/** Menjawab 401 bila token tidak ada atau tidak valid. */
 
 @Component
 public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {

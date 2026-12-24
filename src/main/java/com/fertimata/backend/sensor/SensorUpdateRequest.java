@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Size;
 import java.util.Map;
 
-/** Operator edits (mainly naming/enabling auto-registered sensors); null = unchanged. Device, code, metric key are fixed. */
+/** Field null tidak diubah. Device, kode, dan metric key tidak bisa diganti. */
 @Schema(name = "SensorUpdateRequest")
 public record SensorUpdateRequest(
         @Size(max = 128) String name,

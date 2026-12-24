@@ -1,15 +1,15 @@
 package com.fertimata.backend.mqtt;
 
-/** Minimal outbound transport (topic + payload). Business services go through a domain port such as
- * {@code ActuatorCommandTransport}, never building topics or wire payloads themselves. */
+/** Pengiriman dasar (topik + payload). Service bisnis memakai port domain seperti
+ * {@code ActuatorCommandTransport}, tidak membentuk topik sendiri. */
 public interface MqttPublisher {
 
-    /** Throws {@code MessagePublishException} when the message cannot be handed to the broker. */
+    /** Melempar {@code MessagePublishException} bila pesan tidak bisa diserahkan ke broker. */
     void publish(String topic, String payload);
 
-    /** Whether the transport currently believes it can deliver a message. */
+    /** True bila saat ini bisa mengirim pesan. */
     boolean isConnected();
 
-    /** Human-readable name of the active transport, shown on the dashboard. */
+    /** Nama transport aktif untuk dashboard. */
     String transportName();
 }
