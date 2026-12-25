@@ -50,7 +50,7 @@ Mosquitto bawaan menerima akses anonim; di luar laptop pakai kredensial & TLS (`
 | Frontend (PWA) | [FE_FertiMata](https://github.com/NUGRAHA18/FE_FertiMata) |
 | Backend, pemilik kontrak MQTT | [BE_FertiMata](https://github.com/NUGRAHA18/BE_FertiMata) |
 | Edge agent (Jetson) | [EDGE_FertiMata](https://github.com/NUGRAHA18/EDGE_FertiMata) |
-| Layanan AI (tim AI) | [Fertigation_Service](https://github.com/Smart-Irrigation-Melon/Fertigation_Service) |
+| Layanan AI (tim AI) | Fertigation_Service (belum publik) |
 
 Pakai versi yang sama (tag `v1.0.0`) untuk FE, BE, dan EDGE. Layanan AI dikelola terpisah oleh tim AI dan tidak termasuk lisensi repo ini.
 
